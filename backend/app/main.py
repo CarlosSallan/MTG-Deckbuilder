@@ -1,0 +1,76 @@
+import logging
+import os
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from pymongo.errors import PyMongoError
+from starlette.exceptions import HTTPException
+
+from app import auth, security
+from app.db import connect, create_indexes, get_db, get_status
+from app.errors import error_response
+from app.logs import log_requests, request_id, setup_logging
+
+setup_logging()
+logger = logging.getLogger("deckforge")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    client = connect()
+    app.state.client = client
+    if client:
+        try:
+            await create_indexes(get_db(client))
+        except PyMongoError as e:
+            # si no hay base de datos arranca igual
+            logger.warning("Could not create the indexes: %s", type(e).__name__)
+    yield
+    if client:
+        await client.close()
+
+
+app = FastAPI(title="DeckForge API", version="0.1.0", lifespan=lifespan)
+
+origins = os.getenv("CORS_ORIGINS")
+
+app.middleware("http")(log_requests)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins.split(","),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+
+
+# he echo que todos los errores salgan con el mismo formato lo tienes en errors.py
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request, exc):
+    return error_response(exc.status_code, exc.detail, request_id.get(), exc.headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    return error_response(400, exc.errors(), request_id.get())
+
+
+@app.exception_handler(PyMongoError)
+async def database_error(request, exc):
+    logger.error("Database error: %s", type(exc).__name__)
+    return error_response(503, "base de datos no disponible ", request_id.get())
+
+
+@app.get("/health")
+async def health():
+    database = await get_status(app.state.client)
+    if database == "ok":
+        status = "ok"
+    else:
+        status = "degraded"
+    return {"status": status, "database": database}
