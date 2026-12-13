@@ -4,6 +4,7 @@ import { getUser, logout } from "./api";
 import SettingsMenu from "./components/SettingsMenu";
 import Login from "./pages/Login";
 import Decks from "./pages/Decks";
+import DeckBuilder from "./pages/DeckBuilder";
 import Library from "./pages/Library";
 import { t } from "./settings";
 
@@ -57,6 +58,7 @@ export default function App() {
       <Route path="/login" element={<Login onSettings={handleSettings} />} />
       <Route element={<Layout onSettings={handleSettings} />}>
         <Route path="/decks" element={<Decks />} />
+        <Route path="/decks/:id" element={<DeckBuilder />} />
         <Route path="/library" element={<Library />} />
       </Route>
       <Route path="*" element={<Navigate to="/decks" replace />} />
