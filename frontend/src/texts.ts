@@ -2,6 +2,7 @@
 export const en = {
   // Menu
   decks: "Decks",
+  cards: "Cards",
   logOut: "Log out",
   language: "Language",
   currency: "Currency",
@@ -43,6 +44,42 @@ export const en = {
   noDecks: "You don't have any decks yet. Choose a commander to start the first one.",
   cardCount: "{count}/{size} cards",
 
+  // Search
+  search: "Search",
+  searchCards: "Search cards",
+  searching: "Searching…",
+  ignoredStart: "Skipped",
+  ignoredEnd: "because we don't know how to search that. The syntax guide has every filter.",
+  resultRange: "{first}–{last} of {total} cards",
+  noResults: "No cards match that search.",
+  sortBy: "Sort by",
+  popularity: "Popularity",
+  name: "Name",
+  manaValue: "Mana value",
+  price: "Price",
+  previous: "Previous",
+  next: "Next",
+  seeCard: "See {name}",
+  cheapestPrint: "Cheapest print: {price}",
+  close: "Close",
+
+  // Syntax guide
+  syntaxGuide: "Syntax guide",
+  syntaxIntro: "Type part of a name, or combine filters as on Scryfall. Pick one to try it:",
+  syntaxText: "Words in the card text",
+  syntaxType: "Type or subtype",
+  syntaxKeyword: "Keyword ability",
+  syntaxColors: "Card colors, at least these",
+  syntaxIdentity: "Color identity, at most these",
+  syntaxCmc: "Mana value (mv also works)",
+  syntaxPower: "Power and toughness",
+  syntaxPrice: "Price (usd or eur)",
+  syntaxCommander: "Can lead a deck",
+  syntaxArt: "What the picture shows",
+  syntaxOr: "One or the other",
+  syntaxNot: "A minus sign leaves things out",
+  syntaxExact: "Exact name",
+
   // Deck editor
   added: "{name} added.",
 };
@@ -52,6 +89,7 @@ export type TextKey = keyof typeof en;
 export const es: Record<TextKey, string> = {
   // Menu
   decks: "Mazos",
+  cards: "Cartas",
   logOut: "Salir",
   language: "Idioma",
   currency: "Moneda",
@@ -92,6 +130,42 @@ export const es: Record<TextKey, string> = {
   loadingDecks: "Cargando tus mazos…",
   noDecks: "Todavía no tienes mazos. Elige un comandante para empezar el primero.",
   cardCount: "{count}/{size} cartas",
+
+  // Search
+  search: "Buscar",
+  searchCards: "Buscar cartas",
+  searching: "Buscando…",
+  ignoredStart: "No hemos tenido en cuenta",
+  ignoredEnd: "porque no sabemos buscar eso. En la guía están todos los filtros.",
+  resultRange: "{first}–{last} de {total} cartas",
+  noResults: "Ninguna carta coincide con la búsqueda.",
+  sortBy: "Ordenar por",
+  popularity: "Popularidad",
+  name: "Nombre",
+  manaValue: "Valor de maná",
+  price: "Precio",
+  previous: "Anterior",
+  next: "Siguiente",
+  seeCard: "Ver {name}",
+  cheapestPrint: "Edición más barata: {price}",
+  close: "Cerrar",
+
+  // Syntax guide
+  syntaxGuide: "Guía de búsqueda",
+  syntaxIntro: "Escribe parte del nombre, o combina filtros como en Scryfall. Elige uno para probarlo:",
+  syntaxText: "Palabras del texto de la carta",
+  syntaxType: "Tipo o subtipo",
+  syntaxKeyword: "Habilidad",
+  syntaxColors: "Colores, al menos estos",
+  syntaxIdentity: "Identidad, como mucho estos",
+  syntaxCmc: "Valor de maná (o mv)",
+  syntaxPower: "Fuerza y resistencia",
+  syntaxPrice: "Precio (usd o eur)",
+  syntaxCommander: "Puede ser comandante",
+  syntaxArt: "Lo que sale en el dibujo",
+  syntaxOr: "Una cosa o la otra",
+  syntaxNot: "Con un menos delante se excluye",
+  syntaxExact: "Nombre exacto",
 
   // Deck editor
   added: "{name}: añadida.",

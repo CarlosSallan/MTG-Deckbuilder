@@ -17,6 +17,7 @@ h2 { font-size: 1.15rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; }
 p { margin: 0 0 12px; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 small { font-size: 0.85rem; color: var(--muted); }
+code { font-size: 0.85em; color: var(--paper); }
 a { color: var(--paper); text-underline-offset: 3px; }
 .muted { color: var(--muted); }
 :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
@@ -25,6 +26,8 @@ a { color: var(--paper); text-underline-offset: 3px; }
 button, .button { font: inherit; font-weight: 700; padding: 7px 14px; border: 1px solid transparent; border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; }
 button:hover:not(:disabled), .button:hover { background: #fff6dc; }
 button:disabled { opacity: 0.45; cursor: default; }
+button.quiet { background: transparent; border-color: var(--line); color: var(--text); font-weight: 500; }
+button.quiet:hover:not(:disabled) { background: var(--raised); }
 button.link { background: none; border: none; padding: 4px; color: var(--paper); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 button.link:hover { background: none; color: #fff; }
 input, select { font: inherit; color: var(--text); background: var(--mat); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; min-width: 0; }
@@ -62,6 +65,7 @@ label { color: var(--muted); }
 footer { max-width: 1560px; margin: 0 auto; padding: 20px 28px; font-size: 0.78rem; color: var(--muted); }
 
 /* Mana */
+.symbol { width: 1.05em; height: 1.05em; vertical-align: -0.16em; margin: 0 1px; }
 .identity { display: flex; gap: 2px; height: 4px; }
 .identity span { flex: 1; background: var(--colorless); }
 .identity [data-color="W"] { background: var(--white); } .identity [data-color="U"] { background: var(--blue); }
@@ -71,7 +75,14 @@ footer { max-width: 1560px; margin: 0 auto; padding: 20px 28px; font-size: 0.78r
 /* Card images are shown whole: Scryfall asks not to crop or cover the artist and copyright lines.
    The ratio keeps the space while the image loads, so the buttons do not move. */
 .card { width: 100%; aspect-ratio: 488 / 680; border-radius: 4.75% / 3.5%; display: block; background: var(--raised); }
+.card-button { display: block; width: 100%; padding: 0; background: none; border-radius: 4.75% / 3.5%; }
+.card-button:hover:not(:disabled) { background: none; }
+.card-button:hover .card { outline: 2px solid var(--paper); outline-offset: 2px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 18px; transition: opacity 0.15s; }
+.grid.loading { opacity: 0.5; }
+.grid figure { margin: 0; }
+figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; min-height: 42px; }
+.price { color: var(--muted); }
 
 /* Log in */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
@@ -84,12 +95,38 @@ footer { max-width: 1560px; margin: 0 auto; padding: 20px 28px; font-size: 0.78r
 .deck-tile .identity { margin: 10px 0 6px; }
 .deck-tile strong { font-size: 1.15rem; }
 
+/* Search */
+.search-form { display: flex; gap: 8px; margin-bottom: 18px; max-width: 760px; }
+.search-form input { flex: 1; }
+.results-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 16px; }
+.results-bar label { margin-left: auto; }
+.results-bar select { margin-left: 8px; }
+.pages { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+.syntax { max-width: 1240px; margin-bottom: 24px; }
+.syntax ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 0 32px; }
+.syntax code { white-space: nowrap; }
+.syntax li { border-top: 1px solid var(--line); }
+.syntax li button { display: grid; grid-template-columns: 205px 1fr; align-items: baseline; width: 100%; padding: 8px 4px; border-radius: 0; background: none; color: var(--muted); font-weight: 400; text-align: left; }
+.syntax li button:hover { background: var(--surface); color: var(--text); }
+
+/* Dialogs */
+dialog { max-width: min(760px, calc(100vw - 32px)); padding: 0; border: none; border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 24px 80px rgb(0 0 0 / 0.6); }
+dialog::backdrop { background: rgb(6 11 12 / 0.75); }
+.dialog-content { padding: 28px; }
+.card-detail { display: grid; grid-template-columns: 280px 1fr; gap: 28px; }
+.card-detail h2 { font-size: 1.5rem; }
+.oracle { white-space: pre-line; }
+
 @media (max-width: 800px) {
   main { padding: 20px 16px 40px; }
   .topbar { flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; }
   .topbar nav { order: 1; flex-basis: 100%; }
   .user { margin-left: auto; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+  .syntax ul { grid-template-columns: minmax(0, 1fr); }
+  .syntax li button { grid-template-columns: minmax(0, 1fr); }
+  .card-detail { grid-template-columns: minmax(0, 1fr); }
+  .card-detail .card { max-width: 240px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
