@@ -12,7 +12,7 @@ def connect():
     uri = os.getenv("MONGODB_URI")
     if not uri:
         return None
-    return AsyncMongoClient(uri, serverSelectionTimeoutMS=3000, timeoutMS=10000)
+    return AsyncMongoClient(uri, serverSelectionTimeoutMS=3000, timeoutMS=10000, tz_aware=True)
 
 
 def get_db(client):
