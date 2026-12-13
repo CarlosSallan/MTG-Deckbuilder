@@ -1,0 +1,96 @@
+/* The page is quiet on purpose: the cards and the mana colors are what stands out. */
+:root {
+  --mat: #101a1c; --surface: #17252a; --raised: #20333a; --line: #31484f;
+  --text: #e9f0ef; --muted: #a0b5b8; --paper: #efe3c2; --ink: #1c1a12;
+  --danger: #f2998b; --danger-back: #3a2021;
+  --white: #efe3c2; --blue: #3f8fd0; --black: #8a78a0; --red: #de5b43; --green: #3f9d63; --colorless: #a9b0ae;
+  font-family: "Alegreya Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.45;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text); background: var(--mat); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; max-width: 1560px; margin: 0 auto; padding: 28px 28px 56px; }
+h1 { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 1.15rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+small { font-size: 0.85rem; color: var(--muted); }
+a { color: var(--paper); text-underline-offset: 3px; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+
+/* Buttons and fields */
+button, .button { font: inherit; font-weight: 700; padding: 7px 14px; border: 1px solid transparent; border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; }
+button:hover:not(:disabled), .button:hover { background: #fff6dc; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.link { background: none; border: none; padding: 4px; color: var(--paper); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+button.link:hover { background: none; color: #fff; }
+input, select { font: inherit; color: var(--text); background: var(--mat); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; min-width: 0; }
+input::placeholder { color: #7f9599; opacity: 1; }
+input[aria-invalid="true"] { border-color: var(--danger); }
+label { color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > label, .field > span { color: var(--text); font-weight: 500; }
+.field-error { color: var(--danger); margin: 0; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.segmented button { flex: 1; border: none; border-radius: 0; background: transparent; color: var(--muted); font-weight: 500; }
+.segmented button:hover { background: var(--raised); }
+.segmented button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+.segmented button:focus-visible { outline-offset: -2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.panel { background: var(--surface); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Messages */
+.notice { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 10px 14px; margin: 0 0 16px; border-radius: 8px; background: var(--raised); }
+.notice p { margin: 0; }
+.panel .notice { margin: 0; }
+.notice-error { background: var(--danger-back); color: #ffd9d2; }
+
+/* Page frame */
+.topbar { display: flex; align-items: center; gap: 28px; padding: 10px 28px; background: var(--surface); }
+.brand { font-weight: 800; font-size: 1.35rem; color: var(--paper); }
+.topbar nav { display: flex; gap: 4px; flex: 1; }
+.topbar nav a { padding: 6px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.topbar nav a:hover { color: var(--text); }
+.topbar nav a.active { background: var(--raised); color: var(--text); }
+.settings { display: inline-flex; gap: 6px; }
+.settings select { padding: 4px 6px; font-size: 0.9rem; color: var(--muted); }
+.login .settings { justify-content: center; }
+.user { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+footer { max-width: 1560px; margin: 0 auto; padding: 20px 28px; font-size: 0.78rem; color: var(--muted); }
+
+/* Mana */
+.identity { display: flex; gap: 2px; height: 4px; }
+.identity span { flex: 1; background: var(--colorless); }
+.identity [data-color="W"] { background: var(--white); } .identity [data-color="U"] { background: var(--blue); }
+.identity [data-color="B"] { background: var(--black); } .identity [data-color="R"] { background: var(--red); }
+.identity [data-color="G"] { background: var(--green); }
+
+/* Card images are shown whole: Scryfall asks not to crop or cover the artist and copyright lines.
+   The ratio keeps the space while the image loads, so the buttons do not move. */
+.card { width: 100%; aspect-ratio: 488 / 680; border-radius: 4.75% / 3.5%; display: block; background: var(--raised); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 18px; transition: opacity 0.15s; }
+
+/* Log in */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login .panel { width: 100%; max-width: 400px; padding: 0 28px 28px; overflow: hidden; }
+.login .identity { height: 6px; margin: 0 -28px 12px; }
+.login h1, .login p { margin: 0; }
+
+/* Decks */
+.deck-tile { display: flex; flex-direction: column; gap: 2px; color: var(--text); text-decoration: none; line-height: 1.3; }
+.deck-tile .identity { margin: 10px 0 6px; }
+.deck-tile strong { font-size: 1.15rem; }
+
+@media (max-width: 800px) {
+  main { padding: 20px 16px 40px; }
+  .topbar { flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; }
+  .topbar nav { order: 1; flex-basis: 100%; }
+  .user { margin-left: auto; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
