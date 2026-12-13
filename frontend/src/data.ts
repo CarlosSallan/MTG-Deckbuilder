@@ -16,6 +16,11 @@ export interface Card {
   price_eur: number | null;
 }
 
+export interface Commander extends Card {
+  rank: number;
+  num_decks: number;
+}
+
 export interface DeckCard extends Card {
   qty: number;
 }

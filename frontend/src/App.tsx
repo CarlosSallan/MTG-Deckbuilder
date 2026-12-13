@@ -5,6 +5,7 @@ import SettingsMenu from "./components/SettingsMenu";
 import Login from "./pages/Login";
 import Decks from "./pages/Decks";
 import DeckBuilder from "./pages/DeckBuilder";
+import Explorer from "./pages/Explorer";
 import Library from "./pages/Library";
 import { t } from "./settings";
 
@@ -29,6 +30,7 @@ function Layout({ onSettings }: { onSettings: () => void }) {
         <span className="brand">DeckForge</span>
         <nav>
           <NavLink to="/decks">{t("decks")}</NavLink>
+          <NavLink to="/explorer">{t("commanders")}</NavLink>
           <NavLink to="/library">{t("cards")}</NavLink>
         </nav>
         <SettingsMenu onChange={onSettings} />
@@ -59,6 +61,7 @@ export default function App() {
       <Route element={<Layout onSettings={handleSettings} />}>
         <Route path="/decks" element={<Decks />} />
         <Route path="/decks/:id" element={<DeckBuilder />} />
+        <Route path="/explorer" element={<Explorer />} />
         <Route path="/library" element={<Library />} />
       </Route>
       <Route path="*" element={<Navigate to="/decks" replace />} />

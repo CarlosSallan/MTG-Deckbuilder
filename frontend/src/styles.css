@@ -132,6 +132,9 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .syntax li { border-top: 1px solid var(--line); }
 .syntax li button { display: grid; grid-template-columns: 205px 1fr; align-items: baseline; width: 100%; padding: 8px 4px; border-radius: 0; background: none; color: var(--muted); font-weight: 400; text-align: left; }
 .syntax li button:hover { background: var(--surface); color: var(--text); }
+.color-filter { display: flex; align-items: center; gap: 6px; margin: 18px 0 24px; }
+.color-filter button[aria-pressed] { padding: 6px 8px; background: var(--surface); border-color: transparent; font-size: 1.2rem; line-height: 1; }
+.color-filter button[aria-pressed="true"] { background: var(--line); border-color: var(--paper); }
 
 /* Deck editor */
 .deck-header { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 210px; margin: -28px -28px 0; padding: 28px 28px 24px; overflow: hidden; }

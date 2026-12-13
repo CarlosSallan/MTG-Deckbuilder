@@ -2,6 +2,7 @@
 export const en = {
   // Menu
   decks: "Decks",
+  commanders: "Commanders",
   cards: "Cards",
   logOut: "Log out",
   language: "Language",
@@ -47,6 +48,8 @@ export const en = {
   newDeck: "New deck",
   commander: "Commander",
   commanderExample: "Type a name, e.g. atraxa",
+  notSure: "Not sure? See the",
+  mostPlayedLink: "most played commanders",
   chooseAnother: "Choose another commander",
   deckName: "Deck name",
   deckNameHint: "Leave it empty to use the name of the commander.",
@@ -57,6 +60,16 @@ export const en = {
   deckNameUsed: "You already have a deck called “{name}”. Give this one another name.",
 
   // Commanders
+  mostPlayed: "Most played commanders",
+  mostPlayedSource: "From the decks on EDHREC in the last two years.",
+  updatedOn: "Updated on {date}.",
+  colors: "Colors",
+  colorFilter: "Only commanders inside these colors",
+  allColors: "Show all colors",
+  loadingRanking: "Loading the ranking…",
+  noRanking: "The ranking isn't loaded yet. An admin has to run the EDHREC import.",
+  noCommanders: "None of the 100 most played commanders fits inside those colors.",
+  deckCount: "{count} decks",
   buildDeck: "Build a deck",
 
   // Search
@@ -172,6 +185,7 @@ export type TextKey = keyof typeof en;
 export const es: Record<TextKey, string> = {
   // Menu
   decks: "Mazos",
+  commanders: "Comandantes",
   cards: "Cartas",
   logOut: "Salir",
   language: "Idioma",
@@ -217,6 +231,8 @@ export const es: Record<TextKey, string> = {
   newDeck: "Mazo nuevo",
   commander: "Comandante",
   commanderExample: "Escribe un nombre, p. ej. atraxa",
+  notSure: "¿No lo tienes claro? Mira los",
+  mostPlayedLink: "comandantes más jugados",
   chooseAnother: "Elegir otro comandante",
   deckName: "Nombre del mazo",
   deckNameHint: "Si lo dejas vacío se llamará como el comandante.",
@@ -227,6 +243,16 @@ export const es: Record<TextKey, string> = {
   deckNameUsed: "Ya tienes un mazo que se llama «{name}». Ponle otro nombre a este.",
 
   // Commanders
+  mostPlayed: "Comandantes más jugados",
+  mostPlayedSource: "Según los mazos de EDHREC de los dos últimos años.",
+  updatedOn: "Actualizado el {date}.",
+  colors: "Colores",
+  colorFilter: "Solo comandantes dentro de estos colores",
+  allColors: "Ver todos los colores",
+  loadingRanking: "Cargando la lista…",
+  noRanking: "La lista todavía no está cargada. Un administrador tiene que lanzar la carga de EDHREC.",
+  noCommanders: "Ninguno de los 100 comandantes más jugados encaja en esos colores.",
+  deckCount: "{count} mazos",
   buildDeck: "Montar mazo",
 
   // Search

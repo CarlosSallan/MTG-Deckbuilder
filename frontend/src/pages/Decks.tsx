@@ -109,6 +109,9 @@ function NewDeck() {
         <div className="field">
           <span>{t("commander")}</span>
           <CardPicker label={t("commander")} placeholder={t("commanderExample")} filter="is:commander" onPick={chooseCommander} />
+          <small>
+            {t("notSure")} <Link to="/explorer">{t("mostPlayedLink")}</Link>.
+          </small>
         </div>
       )}
       {commander && (
