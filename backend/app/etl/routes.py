@@ -2,15 +2,8 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.auth import database, optional_user
+from app.auth import database, only_admin
 from app.etl.runs import start_run
-
-
-async def only_admin(user=Depends(optional_user)):
-    if user is None:
-        raise HTTPException(401, "hay que iniciar sesion", headers={"WWW-Authenticate": "Bearer"})
-    if user["role"] != "admin":
-        raise HTTPException(403, "solo para admins")
 
 
 router = APIRouter(prefix="/etl", tags=["etl"], dependencies=[Depends(only_admin)])

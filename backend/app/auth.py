@@ -27,6 +27,10 @@ class LoginData(BaseModel):
     password: str = Field(max_length=128)
 
 
+class RefreshData(BaseModel):
+    refresh_token: str = Field(max_length=200)
+
+
 class UserOut(BaseModel):
     id: str
     username: str
@@ -37,6 +41,13 @@ class UserOut(BaseModel):
 class TokensOut(BaseModel):
     access_token: str
     refresh_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    role: str
+
+
+class AccessOut(BaseModel):
+    access_token: str
     token_type: str = "bearer"
     expires_in: int
     role: str
@@ -61,6 +72,17 @@ async def optional_user(credentials: HTTPAuthorizationCredentials | None = Depen
     if user is None:
         raise HTTPException(401, "invalid token", headers={"WWW-Authenticate": "Bearer"})
     return user
+
+
+async def current_user(user=Depends(optional_user)):
+    if user is None:
+        raise HTTPException(401, "hay que iniciar sesion", headers={"WWW-Authenticate": "Bearer"})
+    return user
+
+
+async def only_admin(user=Depends(current_user)):
+    if user["role"] != "admin":
+        raise HTTPException(403, "solo para admins")
 
 
 @router.post("/register", status_code=201)
@@ -113,3 +135,31 @@ async def login(data: LoginData, db=Depends(database)) -> TokensOut:
         expires_in=security.ACCESS_MINUTES * 60,
         role=user["role"],
     )
+
+
+@router.post("/refresh")
+async def refresh(data: RefreshData, db=Depends(database)) -> AccessOut:
+    # mongo tarda un poco en borrar los caducados, por eso miramos la fecha
+    filters = {
+        "token_hash": security.hash_token(data.refresh_token),
+        "expires_at": {"$gt": datetime.now(timezone.utc)},
+    }
+    saved = await db.refresh_tokens.find_one(filters)
+    if saved is None:
+        raise HTTPException(401, "hay que volver a iniciar sesion")
+
+    user = await db.users.find_one({"_id": saved["user_id"], "deleted_at": None})
+    if user is None:
+        raise HTTPException(401, "hay que volver a iniciar sesion")
+    return AccessOut(
+        access_token=security.create_access_token(user),
+        expires_in=security.ACCESS_MINUTES * 60,
+        role=user["role"],
+    )
+
+
+@router.post("/logout", status_code=204)
+async def logout(data: RefreshData, db=Depends(database)):
+    result = await db.refresh_tokens.delete_one({"token_hash": security.hash_token(data.refresh_token)})
+    if result.deleted_count == 0:
+        raise HTTPException(401, "la sesion no existe")
