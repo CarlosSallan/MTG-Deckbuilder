@@ -11,6 +11,8 @@ from starlette.exceptions import HTTPException
 from app import auth, security
 from app.db import connect, create_indexes, get_db, get_status
 from app.errors import error_response
+from app.etl.routes import router as etl_router
+from app.etl.runs import close_old_runs
 from app.logs import log_requests, request_id, setup_logging
 
 setup_logging()
@@ -24,6 +26,7 @@ async def lifespan(app):
     if client:
         try:
             await create_indexes(get_db(client))
+            await close_old_runs(get_db(client))
         except PyMongoError as e:
             # si no hay base de datos arranca igual
             logger.warning("Could not create the indexes: %s", type(e).__name__)
@@ -45,6 +48,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(etl_router)
 
 
 # he echo que todos los errores salgan con el mismo formato lo tienes en errors.py
