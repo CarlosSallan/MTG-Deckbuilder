@@ -15,7 +15,7 @@ async def only_admin(user=Depends(optional_user)):
 
 router = APIRouter(prefix="/etl", tags=["etl"], dependencies=[Depends(only_admin)])
 
-SourceName = Literal["scryfall"]
+SourceName = Literal["scryfall", "edhrec"]
 
 
 def to_json(run):

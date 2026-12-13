@@ -5,12 +5,12 @@ from datetime import datetime, timezone
 
 from pymongo.errors import PyMongoError
 
-from app.etl import scryfall
+from app.etl import edhrec, scryfall
 from app.etl.client import SourceError
 
 logger = logging.getLogger("deckforge")
 
-ETLS = {"scryfall": scryfall.run}
+ETLS = {"scryfall": scryfall.run, "edhrec": edhrec.run}
 
 # las que estan en marcha ahora
 running = {}
@@ -46,7 +46,10 @@ async def execute(db, run_id, source):
     result = {"fetched": 0, "stored": 0, "errors": []}
     try:
         await ETLS[source](db, result)
-        status = "ok"
+        if result["errors"]:
+            status = "partial"
+        else:
+            status = "ok"
     except SourceError as e:
         status = "failed"
         result["errors"].append(str(e))

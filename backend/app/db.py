@@ -37,6 +37,9 @@ async def create_indexes(db):
     # uno por dia por el etc q no se duplique
     await db.price_snapshots.create_index([("card_id", 1), ("date", 1)], unique=True)
     await db.price_snapshots.create_index("date", expireAfterSeconds=60*24*3600)
+    await db.commanders.create_index([("commander_id", 1), ("date", 1)], unique=True)
+    await db.commander_recs.create_index([("commander_id", 1), ("date", 1)], unique=True)
+    await db.commander_recs.create_index("date", expireAfterSeconds=60*24*3600)
 
     await db.decks.create_index([("owner_id", 1), ("name", 1)], unique=True)
     await db.etl_runs.create_index("started_at")
