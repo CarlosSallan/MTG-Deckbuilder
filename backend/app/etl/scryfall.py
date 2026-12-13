@@ -13,6 +13,8 @@ from app.etl.client import Source
 # en uno viene cada carta una vez, en el otro todos sus prints
 CARDS_URL = "https://api.scryfall.com/bulk-data/oracle_cards"
 PRINTS_URL = "https://api.scryfall.com/bulk-data/default_cards"
+# y aqui lo que sale en cada ilustracion
+TAGS_URL = "https://api.scryfall.com/bulk-data/art_tags"
 BATCH = 500
 
 source = Source("scryfall", 0.5)
@@ -51,7 +53,7 @@ def to_stat(value):
     return int(number[0])
 
 
-def clean_card(card):
+def clean_card(card, tags):
     # para las de una mas de una cara lo sacamos de card_faces, si no existe se usa la misma 
     faces = card.get("card_faces", [card])
     front = faces[0]
@@ -59,6 +61,10 @@ def clean_card(card):
     texts = []
     for face in faces:
         texts.append(face.get("oracle_text", ""))
+
+    art_tags = set()
+    for face in [card, *faces]:
+        art_tags.update(tags.get(face.get("illustration_id"), []))
 
     images = card.get("image_uris")
     if images is None:
@@ -85,6 +91,7 @@ def clean_card(card):
         "toughness": to_stat(front.get("toughness")),
         "colors": colors,
         "color_identity": card["color_identity"],
+        "art_tags": sorted(art_tags),
         "commander_legality": card["legalities"]["commander"],
         "image_small": images.get("small"),
         "image_normal": images.get("normal"),
@@ -103,14 +110,46 @@ def is_commander_card(card):
     return card["legalities"]["commander"] in ["legal", "banned"]
 
 
-def read_cards(content):
+def read_cards(content, tags):
     total = 0
     cards = []
     for card in read_file(content):
         total += 1
         if is_commander_card(card):
-            cards.append(clean_card(card))
+            cards.append(clean_card(card, tags))
     return total, cards
+
+
+def get_tag_names(tag_id, tags):
+    # con las etiquetas de encima, un elder-dragon tambien es un dragon
+    names = set()
+    pending = [tag_id]
+    while pending:
+        tag = tags.get(pending.pop())
+        if tag is None or tag["slug"] in names:
+            continue
+        names.add(tag["slug"])
+        for alias in tag["aliases"]:
+            names.add(alias.lower().replace(" ", "-"))
+        pending.extend(tag["parent_ids"])
+    return names
+
+
+def read_tags(content):
+    """Las etiquetas de cada ilustracion."""
+    tags = {}
+    for tag in read_file(content):
+        tags[tag["id"]] = tag
+
+    illustrations = {}
+    for tag_id, tag in tags.items():
+        names = get_tag_names(tag_id, tags)
+        for tagging in tag["taggings"]:
+            illustration_id = tagging["illustration_id"]
+            if illustration_id not in illustrations:
+                illustrations[illustration_id] = set()
+            illustrations[illustration_id].update(names)
+    return illustrations
 
 
 def read_prints(content):
@@ -172,7 +211,8 @@ async def download(url):
 
 async def run(db, result):
     # en otro hilo, que tarda unos segundos y bloquearia la api
-    total, cards = await asyncio.to_thread(read_cards, await download(CARDS_URL))
+    tags = await asyncio.to_thread(read_tags, await download(TAGS_URL))
+    total, cards = await asyncio.to_thread(read_cards, await download(CARDS_URL), tags)
     result["fetched"] = total
     prints = await asyncio.to_thread(read_prints, await download(PRINTS_URL))
 
