@@ -4,9 +4,10 @@ import { api } from "../api";
 import CardDialog from "../components/CardDialog";
 import CardPicker from "../components/CardPicker";
 import CardSearch from "../components/CardSearch";
+import ColorBar from "../components/ColorBar";
 import DeckStats from "../components/DeckStats";
 import Dialog from "../components/Dialog";
-import { IdentityStrip, ManaText } from "../components/Mana";
+import { ManaText } from "../components/Mana";
 import Notice from "../components/Notice";
 import Recommendations from "../components/Recommendations";
 import {
@@ -410,7 +411,7 @@ function DeckHeader({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => 
         <button type="button" className="quiet" onClick={startRenaming}>{t("rename")}</button>
         <button type="button" className="quiet" onClick={() => setIsDeleting(true)}>{t("delete")}</button>
       </div>
-      <IdentityStrip colors={deck.commander.color_identity} />
+      <ColorBar deck={deck} />
       {isDeleting && (
         <Dialog label={t("deleteDeck")} onClose={() => setIsDeleting(false)}>
           <h2>{t("deleteQuestion", { name: deck.name })}</h2>

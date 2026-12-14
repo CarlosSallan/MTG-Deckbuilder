@@ -132,7 +132,9 @@ export function isLand(card: Card) {
   return getTypeTitle(card) === "lands";
 }
 
-const COLOR_TITLES: Record<string, TextKey> = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
+export const COLOR_TITLES: Record<string, TextKey> = {
+  W: "white", U: "blue", B: "black", R: "red", G: "green", C: "colorless",
+};
 
 function getColorTitle(card: Card): TextKey {
   if (isLand(card)) {

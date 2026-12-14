@@ -22,7 +22,7 @@ function getCurve(cards: DeckCard[]) {
 }
 
 // How many times each color appears in the costs. {W/U} counts for both
-function countSymbols(cards: DeckCard[], color: string) {
+export function countSymbols(cards: DeckCard[], color: string) {
   let total = 0;
   for (const card of cards) {
     for (const symbol of card.mana_cost.split("}")) {

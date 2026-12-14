@@ -193,6 +193,8 @@ export const en = {
   andMore: "and {count} more",
   costColors: "Colors in the costs",
   costColorsHelp: "Mana symbols of each color you need to pay.",
+  colorCards: "Cards: {count}",
+  colorSymbols: "Mana symbols: {count}",
 };
 
 export type TextKey = keyof typeof en;
@@ -391,4 +393,6 @@ export const es: Record<TextKey, string> = {
   andMore: "y {count} más",
   costColors: "Colores de los costes",
   costColorsHelp: "Símbolos de maná de cada color que hay que pagar.",
+  colorCards: "Cartas: {count}",
+  colorSymbols: "Símbolos de maná: {count}",
 };

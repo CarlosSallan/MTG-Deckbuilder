@@ -18,15 +18,20 @@ export function ManaText({ text }: { text: string }) {
   );
 }
 
+// In the order of the game, and "C" when there are no colors
+export function getShownColors(colors: string[]) {
+  const shown = COLORS.filter((color) => colors.includes(color));
+  if (shown.length === 0) {
+    return ["C"];
+  }
+  return shown;
+}
+
 // Thin strip with the colors of a deck or a card
 export function IdentityStrip({ colors }: { colors: string[] }) {
-  let shown = COLORS.filter((color) => colors.includes(color));
-  if (shown.length === 0) {
-    shown = ["C"];
-  }
   return (
     <span className="identity" aria-hidden="true">
-      {shown.map((color) => (
+      {getShownColors(colors).map((color) => (
         <span key={color} data-color={color} />
       ))}
     </span>
