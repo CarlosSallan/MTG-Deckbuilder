@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -13,6 +14,7 @@ from app.db import connect, create_indexes, get_db, get_status
 from app.errors import error_response
 from app.etl.routes import router as etl_router
 from app.etl.runs import close_old_runs
+from app.etl.schedule import run_every_day
 from app.logs import log_requests, request_id, setup_logging
 
 setup_logging()
@@ -30,8 +32,10 @@ async def lifespan(app):
         except PyMongoError as e:
             # si no hay base de datos arranca igual
             logger.warning("Could not create the indexes: %s", type(e).__name__)
+        daily = asyncio.create_task(run_every_day(get_db(client)))
     yield
     if client:
+        daily.cancel()
         await client.close()
 
 

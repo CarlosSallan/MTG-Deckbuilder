@@ -25,7 +25,12 @@ def db():
 
 
 @pytest.fixture
-def api(db):
+def api(db, monkeypatch):
+    # que los tests no lancen las etl de verdad
+    async def no_etl(db):
+        pass
+
+    monkeypatch.setattr("app.main.run_every_day", no_etl)
     with TestClient(app) as client:
         yield client
 
