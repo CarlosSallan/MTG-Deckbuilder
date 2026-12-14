@@ -179,6 +179,7 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .deck-card-name { flex: 1; min-width: 0; padding: 4px 0; background: none; color: var(--text); font-weight: 400; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deck-card-name:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 3px; }
 .remove { padding: 0; width: 24px; height: 24px; line-height: 1; background: none; color: var(--muted); font-size: 1.15rem; font-weight: 400; }
+.no-remove { width: 24px; }
 .remove:hover:not(:disabled) { background: var(--danger-back); color: var(--danger); }
 .deck-cards .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin-bottom: 32px; }
 .empty { max-width: 46ch; padding: 24px 0; }

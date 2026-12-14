@@ -68,7 +68,9 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
   const queue = useRef(Promise.resolve());
 
   const isFull = deck.total_cards >= DECK_SIZE;
-  const groups = groupCards(deck.cards, groupBy, sortBy);
+  // The commander goes first, in its own group
+  const commanderGroup: CardGroup = { title: "commander", value: 0, cards: [{ ...deck.commander, qty: 1 }] };
+  const groups = [commanderGroup, ...groupCards(deck.cards, groupBy, sortBy)];
 
   // "C" asks the API for colorless cards
   let colors = deck.commander.color_identity.join("");
@@ -180,6 +182,14 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
     );
   }
 
+  // The commander can't be taken out of the deck
+  function renderRemove(card: DeckCard) {
+    if (card.id === deck.commander.id) {
+      return <span className="no-remove" />;
+    }
+    return <button type="button" className="remove" aria-label={t("remove", { name: card.name })} onClick={() => removeCard(card)}>×</button>;
+  }
+
   let bodyClass = "editor-body";
   if (panel) {
     bodyClass = "editor-body with-panel";
@@ -233,17 +243,6 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
         </aside>
 
         <section className="deck-cards" aria-label={t("cardsInDeck")}>
-          {deck.cards.length === 0 && (
-            <div className="empty">
-              <h2>{t("emptyDeck")}</h2>
-              <p className="muted">{t("emptyDeckHelp", { name: deck.commander.name })}</p>
-              <div className="actions">
-                <button type="button" onClick={() => setPanel("recommendations")}>{t("seeRecommendations")}</button>
-                <button type="button" className="quiet" onClick={() => setPanel("search")}>{t("searchCards")}</button>
-              </div>
-            </div>
-          )}
-
           {view === "list" && (
             <div className="deck-columns">
               {groups.map((group) => (
@@ -260,7 +259,7 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
                           <ManaText text={card.mana_cost.split(" // ")[0]} />
                         </span>
                         <span className="price">{formatPrice(card)}</span>
-                        <button type="button" className="remove" aria-label={t("remove", { name: card.name })} onClick={() => removeCard(card)}>×</button>
+                        {renderRemove(card)}
                       </li>
                     ))}
                   </ul>
@@ -284,13 +283,24 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
                       <figcaption>
                         {renderQty(card)}
                         <span className="price">{formatPrice(card)}</span>
-                        <button type="button" className="remove" aria-label={t("remove", { name: card.name })} onClick={() => removeCard(card)}>×</button>
+                        {renderRemove(card)}
                       </figcaption>
                     </figure>
                   ))}
                 </div>
               </div>
             ))}
+
+          {deck.cards.length === 0 && (
+            <div className="empty">
+              <h2>{t("emptyDeck")}</h2>
+              <p className="muted">{t("emptyDeckHelp", { name: deck.commander.name })}</p>
+              <div className="actions">
+                <button type="button" onClick={() => setPanel("recommendations")}>{t("seeRecommendations")}</button>
+                <button type="button" className="quiet" onClick={() => setPanel("search")}>{t("searchCards")}</button>
+              </div>
+            </div>
+          )}
 
           {deck.cards.length > 0 && <DeckStats commander={deck.commander} cards={deck.cards} />}
         </section>
