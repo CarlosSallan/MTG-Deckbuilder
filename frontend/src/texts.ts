@@ -2,7 +2,7 @@
 export const en = {
   // Menu
   decks: "Decks",
-  commanders: "Commanders",
+  commanders: "Top commanders",
   cards: "Cards",
   logOut: "Log out",
   language: "Language",
@@ -200,7 +200,7 @@ export type TextKey = keyof typeof en;
 export const es: Record<TextKey, string> = {
   // Menu
   decks: "Mazos",
-  commanders: "Comandantes",
+  commanders: "Top comandantes",
   cards: "Cartas",
   logOut: "Salir",
   language: "Idioma",
