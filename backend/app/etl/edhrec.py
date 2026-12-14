@@ -1,3 +1,4 @@
+import math
 import re
 import unicodedata
 
@@ -7,8 +8,9 @@ from pymongo import UpdateOne
 from app.etl.client import Source, SourceError
 from app.etl.scryfall import get_today
 
-URL = "https://json.edhrec.com/pages/commanders"
+URL = "https://json.edhrec.com/pages"
 MAX_FAILS = 3
+MAX_RELATED = 50
 
 source = Source("edhrec", 1)
 
@@ -38,6 +40,19 @@ def get_slug(name):
     return re.sub("[ -]+", "-", name)
 
 
+# descarga la pagina de edhrec
+async def get_page(kind, slug):
+    response = await source.get(f"{URL}/{kind}/{slug}.json")
+    page = response.json()
+    if "redirect" in page:
+        # las cartas partidas estan con los dos nombres
+        response = await source.get(f"{URL}{page['redirect']}.json")
+        page = response.json()
+    if "container" not in page:
+        raise SourceError("edhrec: pagina sin datos")
+    return page
+
+
 def clean_recommendations(page, names):
     # hay cartas en dos listas, nos quedamos con la ultima que es la de su tipo
     cards = {}
@@ -56,6 +71,49 @@ def clean_recommendations(page, names):
                 "inclusion": round(view["num_decks"] / view["potential_decks"], 4),
             }
     return list(cards.values())
+
+
+# saca las 50 cartas que mejor van con una carta
+def clean_related(page, names):
+    # cogemos solo las que tienen lift
+    views = []
+    most_decks = 0
+    for group in page["container"]["json_dict"]["cardlists"]:
+        for view in group["cardviews"]:
+            if view.get("lift") and view["potential_decks"] > 0:
+                views.append(view)
+                most_decks = max(most_decks, view["potential_decks"])
+
+    cards = {}
+    for view in views:
+        card_id = find_card(view["name"], names)
+        # quitamos las que no van bien juntas y las que salen en pocos mazos
+        if card_id is None or view["lift"] <= 1 or view["num_decks"] < most_decks * 0.01:
+            continue
+        inclusion = view["num_decks"] / view["potential_decks"]
+        cards[card_id] = {
+            "card_id": card_id,
+            "lift": round(view["lift"], 2),
+            "num_decks": view["num_decks"],
+            "inclusion": round(inclusion, 4),
+            "score": round(inclusion * math.log2(view["lift"]), 4),
+        }
+    best = sorted(cards.values(), key=lambda card: card["score"], reverse=True)
+    return best[:MAX_RELATED]
+
+
+async def load_commander(db, commander_id, slug, names):
+    page = await get_page("commanders", slug)
+    cards = clean_recommendations(page, names)
+    await db.commander_recs.update_one(
+        {"commander_id": commander_id, "date": get_today()}, {"$set": {"cards": cards}}, upsert=True
+    )
+
+
+async def load_card(db, card_id, slug, names):
+    page = await get_page("cards", slug)
+    data = {"date": get_today(), "cards": clean_related(page, names)}
+    await db.card_recs.update_one({"_id": card_id}, {"$set": data}, upsert=True)
 
 
 async def save_ranking(db, views, names):
@@ -96,17 +154,16 @@ async def run(db, result):
     if not names:
         raise SourceError("edhrec: no hay cartas, lanza antes la etl de scryfall")
 
-    response = await source.get(f"{URL}/year.json")
-    views = response.json()["container"]["json_dict"]["cardlists"][0]["cardviews"]
+    page = await get_page("commanders", "year")
+    views = page["container"]["json_dict"]["cardlists"][0]["cardviews"]
     commanders = await save_ranking(db, views, names)
     await add_deck_commanders(db, commanders)
 
     # fetched y stored cuentan comandantes
-    today = get_today()
     fails = 0
     for commander_id, slug in commanders.items():
         try:
-            response = await source.get(f"{URL}/{slug}.json")
+            await load_commander(db, commander_id, slug, names)
         except SourceError as e:
             result["errors"].append(f"{slug}: {e}")
             fails += 1
@@ -117,8 +174,4 @@ async def run(db, result):
 
         fails = 0
         result["fetched"] += 1
-        cards = clean_recommendations(response.json(), names)
-        await db.commander_recs.update_one(
-            {"commander_id": commander_id, "date": today}, {"$set": {"cards": cards}}, upsert=True
-        )
         result["stored"] += 1

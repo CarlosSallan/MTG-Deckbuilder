@@ -5,12 +5,12 @@ from datetime import datetime, timezone
 
 from pymongo.errors import PyMongoError
 
-from app.etl import edhrec, scryfall
+from app.etl import edhrec, on_demand, scryfall
 from app.etl.client import SourceError
 
 logger = logging.getLogger("deckforge")
 
-ETLS = {"scryfall": scryfall.run, "edhrec": edhrec.run}
+ETLS = {"scryfall": scryfall.run, "edhrec": edhrec.run, "edhrec_on_demand": on_demand.run}
 
 # las que estan en marcha ahora
 running = {}
@@ -80,7 +80,7 @@ async def close_old_runs(db):
 async def get_sources(db):
     # para ver como fue la ultima etl de cada fuente
     sources = {}
-    for source in ETLS:
+    for source in ["scryfall", "edhrec"]:
         last = await db.etl_runs.find_one(
             {"source": source, "status": {"$ne": "running"}}, sort=[("started_at", -1)]
         )

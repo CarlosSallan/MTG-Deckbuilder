@@ -8,7 +8,7 @@ from app.etl.runs import start_run
 
 router = APIRouter(prefix="/etl", tags=["etl"], dependencies=[Depends(only_admin)])
 
-SourceName = Literal["scryfall", "edhrec"]
+SourceName = Literal["scryfall", "edhrec", "edhrec_on_demand"]
 
 
 def to_json(run):

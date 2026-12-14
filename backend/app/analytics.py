@@ -6,11 +6,15 @@ from fastapi import APIRouter, Depends, Query
 from app.auth import current_user, database
 from app.cards import to_json
 from app.decks import find_card, find_deck
+from app.etl import on_demand
+from app.etl.runs import start_run
 from app.search import only_colors
 
 router = APIRouter(tags=["analytics"], dependencies=[Depends(current_user)])
 
 MAX_AGE = timedelta(days=2)
+# las de cada carta las pedimos cada 7 dias
+MAX_CARD_AGE = timedelta(days=7)
 CATEGORIES = {
     "creatures": "Creature",
     "planeswalkers": "Planeswalker",
@@ -33,15 +37,15 @@ def get_score(inclusion, synergy):
     return round(0.6 * inclusion + 0.4 * synergy, 4)
 
 
-def is_old(date):
+def is_old(date, max_age):
     if date is None:
         return True
     age = datetime.now(timezone.utc) - date
-    return age > MAX_AGE
+    return age > max_age
 
 
 def to_source(name, date):
-    return {"source": name, "updated_at": date, "stale": is_old(date)}
+    return {"source": name, "updated_at": date, "stale": is_old(date, MAX_AGE)}
 
 
 async def get_prices_date(db):
@@ -49,6 +53,17 @@ async def get_prices_date(db):
     if last is None:
         return None
     return last["date"]
+
+
+async def ask_edhrec(db, kind, cards, first=False):
+    # pide lo que falta en segundo plano y devuelve cuantas quedan
+    waiting = 0
+    for card in cards:
+        if on_demand.add(kind, card, first):
+            waiting += 1
+    if waiting > 0:
+        await start_run(db, "edhrec_on_demand")
+    return waiting
 
 
 @router.get("/decks/{deck_id}/recommendations")
@@ -69,8 +84,10 @@ async def get_deck_recommendations(
     missing = []
     stats = {}
     edhrec_date = None
+    pending = 0
     if saved is None:
         missing.append("edhrec")
+        pending = await ask_edhrec(db, "commanders", [commander], first=True)
     else:
         edhrec_date = saved["date"]
         for item in saved["cards"]:
@@ -112,5 +129,60 @@ async def get_deck_recommendations(
             "total": len(cards),
             "sources": sources,
             "missing": missing,
+            "pending": pending,
         },
+    }
+
+
+@router.get("/cards/{card_id}/recommendations")
+async def get_card_recommendations(
+    card_id: str,
+    colors: str = Query("", pattern="^[WUBRGC]*$", max_length=6),
+    limit: int = Query(10, ge=1, le=50),
+    db=Depends(database),
+):
+    card = await find_card(card_id, db)
+    saved = await db.card_recs.find_one({"_id": card_id})
+
+    missing = []
+    stats = {}
+    edhrec_date = None
+    if saved is None:
+        missing.append("edhrec")
+    else:
+        edhrec_date = saved["date"]
+        for item in saved["cards"]:
+            stats[item["card_id"]] = item
+
+    pending = 0
+    if is_old(edhrec_date, MAX_CARD_AGE):
+        # la ponemos la primera de la cola
+        pending = await ask_edhrec(db, "cards", [card], first=True)
+
+    filters = {
+        "_id": {"$in": list(stats)},
+        "commander_legality": "legal",
+        "type_line": {"$not": {"$regex": "^Basic"}},
+    }
+    if colors:
+        filters.update(only_colors("color_identity", list(colors)))
+
+    cards = []
+    async for related in db.cards.find(filters):
+        related = to_json(related)
+        item = stats[related["id"]]
+        related["inclusion"] = item["inclusion"]
+        related["lift"] = item["lift"]
+        related["num_decks"] = item["num_decks"]
+        related["score"] = item["score"]
+        cards.append(related)
+    cards.sort(key=lambda card: (-card["score"], card["name"]))
+
+    sources = [
+        {"source": "edhrec", "updated_at": edhrec_date, "stale": is_old(edhrec_date, MAX_CARD_AGE)},
+        to_source("scryfall", await get_prices_date(db)),
+    ]
+    return {
+        "data": cards[:limit],
+        "meta": {"limit": limit, "total": len(cards), "sources": sources, "missing": missing, "pending": pending},
     }
