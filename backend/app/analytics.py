@@ -15,6 +15,7 @@ router = APIRouter(tags=["analytics"], dependencies=[Depends(current_user)])
 MAX_AGE = timedelta(days=2)
 # las de cada carta las pedimos cada 7 dias
 MAX_CARD_AGE = timedelta(days=7)
+MIN_LIFT = 1.5
 CATEGORIES = {
     "creatures": "Creature",
     "planeswalkers": "Planeswalker",
@@ -30,11 +31,12 @@ Category = Literal[
 ]
 
 
-def get_score(inclusion, synergy):
+def get_score(inclusion, synergy, fit):
     # la sinergia negativa no resta
     if synergy < 0:
         synergy = 0
-    return round(0.6 * inclusion + 0.4 * synergy, 4)
+    commander_score = 0.6 * inclusion + 0.4 * synergy
+    return round(0.5 * commander_score + 0.5 * fit, 4)
 
 
 def is_old(date, max_age):
@@ -66,6 +68,29 @@ async def ask_edhrec(db, kind, cards, first=False):
     return waiting
 
 
+async def get_matches(deck, db):
+    # con cuantas cartas del mazo va cada una
+    ids = []
+    for item in deck["cards"]:
+        ids.append(item["card_id"])
+    dates = {}
+    matches = {}
+    async for row in db.card_recs.find({"_id": {"$in": ids}}):
+        dates[row["_id"]] = row["date"]
+        for item in row["cards"]:
+            if item["lift"] >= MIN_LIFT:
+                matches[item["card_id"]] = matches.get(item["card_id"], 0) + 1
+
+    # las tierras no las pedimos
+    old = []
+    filters = {"_id": {"$in": ids}, "type_line": {"$not": {"$regex": "^[^/]*Land"}}}
+    async for card in db.cards.find(filters, {"name": 1}):
+        if is_old(dates.get(card["_id"]), MAX_CARD_AGE):
+            old.append(card)
+    waiting = await ask_edhrec(db, "cards", old)
+    return matches, waiting
+
+
 @router.get("/decks/{deck_id}/recommendations")
 async def get_deck_recommendations(
     deck_id: str,
@@ -93,6 +118,9 @@ async def get_deck_recommendations(
         for item in saved["cards"]:
             stats[item["card_id"]] = item
 
+    matches, waiting = await get_matches(deck, db)
+    pending += waiting
+
     # quitamos las que ya estan en el mazo
     stats.pop(commander["_id"], None)
     for item in deck["cards"]:
@@ -108,6 +136,11 @@ async def get_deck_recommendations(
     if max_price is not None:
         filters[f"price_{currency}"] = {"$lte": max_price}
 
+    # la que va con mas cartas del mazo tiene un 1
+    most_matches = 1
+    for card_id in stats:
+        most_matches = max(most_matches, matches.get(card_id, 0))
+
     cards = []
     async for card in db.cards.find(filters):
         card = to_json(card)
@@ -115,7 +148,9 @@ async def get_deck_recommendations(
         card["inclusion"] = item["inclusion"]
         card["synergy"] = item["synergy"]
         card["num_decks"] = item["num_decks"]
-        card["score"] = get_score(item["inclusion"], item["synergy"])
+        card["matches"] = matches.get(card["id"], 0)
+        fit = card["matches"] / most_matches
+        card["score"] = get_score(item["inclusion"], item["synergy"], fit)
         cards.append(card)
     cards.sort(key=lambda card: (-card["score"], card["name"]))
 
