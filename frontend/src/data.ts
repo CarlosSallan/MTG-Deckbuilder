@@ -51,6 +51,7 @@ export interface SearchResult {
 export interface Recommendation extends Card {
   inclusion: number; // part of the decks of the commander that play it, from 0 to 1
   synergy: number; // how much more than in other decks of the same colors
+  matches: number; // how many cards of the deck go well with it
 }
 
 export interface RelatedCard extends Card {

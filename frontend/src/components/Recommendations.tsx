@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { api } from "../api";
+import { api, wait } from "../api";
 import { formatPrice, type Card, type Deck, type Recommendation, type RecommendationResult } from "../data";
 import { getErrorText } from "../errors";
 import { formatDate, formatMoney, formatPercent, getCurrency, t } from "../settings";
@@ -24,7 +24,7 @@ interface Props {
   actions: (card: Card) => ReactNode;
 }
 
-// Cards that other decks with the same commander play
+// Cards that other decks with the same commander play. The ones that go well with the deck are first
 export default function Recommendations({ deck, colors, actions }: Props) {
   const [category, setCategory] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -32,6 +32,7 @@ export default function Recommendations({ deck, colors, actions }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAdjusting, setIsAdjusting] = useState(false);
   const [error, setError] = useState("");
   const [openCard, setOpenCard] = useState<Card | null>(null);
   const currency = getCurrency();
@@ -46,28 +47,42 @@ export default function Recommendations({ deck, colors, actions }: Props) {
     if (maxPrice) {
       params.set("max_price", maxPrice);
     }
-    setIsLoading(true);
-    setError("");
-    api<Result>("GET", `/decks/${deck.id}/recommendations?${params}`)
-      .then((data) => {
-        if (ignore) {
-          return;
+
+    // While the API asks EDHREC about the new cards we come back for a better list.
+    // It only changes at the end, so the cards don't move all the time.
+    async function load() {
+      setIsLoading(true);
+      setError("");
+      let isShown = false;
+      try {
+        while (!ignore) {
+          const data = await api<Result>("GET", `/decks/${deck.id}/recommendations?${params}`);
+          if (ignore) {
+            return;
+          }
+          if (!isShown || data.meta.pending === 0) {
+            setResult(data);
+            setIsLoading(false);
+            isShown = data.meta.missing.length === 0;
+          }
+          setIsAdjusting(data.meta.pending > 0);
+          if (data.data.length === 0 && page > 1) {
+            setPage(page - 1);
+          }
+          if (data.meta.pending === 0) {
+            return;
+          }
+          await wait(2000);
         }
-        setResult(data);
-        if (data.data.length === 0 && page > 1) {
-          setPage(page - 1);
-        }
-      })
-      .catch((e) => {
+      } catch (e) {
         if (!ignore) {
           setError(getErrorText(e));
-        }
-      })
-      .finally(() => {
-        if (!ignore) {
           setIsLoading(false);
         }
-      });
+      }
+    }
+
+    load();
     return () => {
       ignore = true;
     };
@@ -76,7 +91,10 @@ export default function Recommendations({ deck, colors, actions }: Props) {
   return (
     <div className="recommendations">
       <h2>{t("recommendations")}</h2>
-      <p className="muted">{t("recommendationsHelp", { name: deck.commander.name })}</p>
+      <p className="muted" role="status">
+        {isAdjusting && t("adjusting")}
+        {!isAdjusting && t("recommendationsHelp", { name: deck.commander.name })}
+      </p>
       <div className="results-bar">
         <label>
           {t("type")}
@@ -142,8 +160,11 @@ interface ResultsProps {
 }
 
 function Results({ result, isLoading, page, onPage, onOpen, actions }: ResultsProps) {
-  const { total, sources, missing } = result.meta;
+  const { total, sources, missing, pending } = result.meta;
 
+  if (missing.includes("edhrec") && pending > 0) {
+    return <p className="muted" role="status">{t("askingCommander")}</p>;
+  }
   if (missing.includes("edhrec")) {
     return <Notice>{t("noRecommendations")}</Notice>;
   }
@@ -176,6 +197,8 @@ function Results({ result, isLoading, page, onPage, onOpen, actions }: ResultsPr
               {t("inDecks", { percent: formatPercent(card.inclusion) })}
               <br />
               <span className="muted">{t("synergy", { percent: formatPercent(card.synergy, true) })}</span>
+              <br />
+              {card.matches > 0 && t("matches", { count: card.matches })}
             </p>
             <figcaption>
               <span className="price">{formatPrice(card)}</span>
