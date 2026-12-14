@@ -8,6 +8,7 @@ import DeckStats from "../components/DeckStats";
 import Dialog from "../components/Dialog";
 import { IdentityStrip, ManaText } from "../components/Mana";
 import Notice from "../components/Notice";
+import Recommendations from "../components/Recommendations";
 import {
   canRepeat, countCards, DECK_SIZE, formatPrice, getDeckPrice, groupCards, isLand,
   type Card, type CardGroup, type Deck, type DeckCard, type GroupBy, type SortBy,
@@ -60,7 +61,7 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
   const [sortBy, setSortBy] = useState<SortBy>("name");
   const [preview, setPreview] = useState<Card>(deck.commander);
   const [openCard, setOpenCard] = useState<Card | null>(null);
-  const [isSearching, setIsSearching] = useState(false);
+  const [panel, setPanel] = useState(""); // "search", "recommendations" or closed
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState<Message | null>(null);
   const queue = useRef(Promise.resolve());
@@ -133,10 +134,18 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
 
   function openSearch(newQuery: string) {
     setQuery(newQuery);
-    setIsSearching(true);
+    setPanel("search");
   }
 
-  // What can be done with a card in the search
+  function togglePanel(name: string) {
+    if (panel === name) {
+      setPanel("");
+    } else {
+      setPanel(name);
+    }
+  }
+
+  // What can be done with a card in the search and in the recommendations
   function renderActions(card: Card) {
     const qty = getQty(card);
     if (card.id === deck.commander.id) {
@@ -171,8 +180,8 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
   }
 
   let bodyClass = "editor-body";
-  if (isSearching) {
-    bodyClass = "editor-body searching";
+  if (panel) {
+    bodyClass = "editor-body with-panel";
   }
   let messageClass = "toast";
   if (message?.isError) {
@@ -185,9 +194,13 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
 
       <div className="toolbar">
         <CardPicker label={t("addCard")} placeholder={t("addCardExample")} colors={colors} onPick={(card) => addCard(card, 1)} onSeeAll={openSearch} />
-        <button type="button" className="quiet" aria-expanded={isSearching} onClick={() => setIsSearching(!isSearching)}>
-          {!isSearching && t("searchCards")}
-          {isSearching && t("closeSearch")}
+        <button type="button" className="quiet" aria-expanded={panel === "search"} onClick={() => togglePanel("search")}>
+          {panel !== "search" && t("searchCards")}
+          {panel === "search" && t("closeSearch")}
+        </button>
+        <button type="button" className="quiet" aria-expanded={panel === "recommendations"} onClick={() => togglePanel("recommendations")}>
+          {panel !== "recommendations" && t("recommendations")}
+          {panel === "recommendations" && t("closeRecommendations")}
         </button>
         <span className="toolbar-space" />
         <div className="segmented">
@@ -223,7 +236,10 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
             <div className="empty">
               <h2>{t("emptyDeck")}</h2>
               <p className="muted">{t("emptyDeckHelp", { name: deck.commander.name })}</p>
-              <button type="button" onClick={() => setIsSearching(true)}>{t("searchCards")}</button>
+              <div className="actions">
+                <button type="button" onClick={() => setPanel("recommendations")}>{t("seeRecommendations")}</button>
+                <button type="button" className="quiet" onClick={() => setPanel("search")}>{t("searchCards")}</button>
+              </div>
             </div>
           )}
 
@@ -278,9 +294,14 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
           {deck.cards.length > 0 && <DeckStats commander={deck.commander} cards={deck.cards} />}
         </section>
 
-        {isSearching && (
-          <aside className="search-panel" aria-label={t("searchCards")}>
+        {panel === "search" && (
+          <aside className="side-panel" aria-label={t("searchCards")}>
             <CardSearch query={query} onSearch={setQuery} colors={colors} actions={renderActions} />
+          </aside>
+        )}
+        {panel === "recommendations" && (
+          <aside className="side-panel" aria-label={t("recommendations")}>
+            <Recommendations deck={deck} actions={renderActions} />
           </aside>
         )}
       </div>

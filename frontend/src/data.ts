@@ -48,6 +48,22 @@ export interface SearchResult {
   cards: Card[];
 }
 
+export interface Recommendation extends Card {
+  inclusion: number; // part of the decks of the commander that play it, from 0 to 1
+  synergy: number; // how much more than in other decks of the same colors
+}
+
+export interface Source {
+  source: string;
+  updated_at: string | null;
+  stale: boolean;
+}
+
+export interface RecommendationResult {
+  data: Recommendation[];
+  meta: { total: number; sources: Source[]; missing: string[] };
+}
+
 export const DECK_SIZE = 100;
 export const COLORS = ["W", "U", "B", "R", "G"];
 

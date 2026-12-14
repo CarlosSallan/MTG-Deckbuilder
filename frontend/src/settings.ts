@@ -77,6 +77,15 @@ export function formatNumber(value: number) {
   return value.toLocaleString(getLocale());
 }
 
+// withSign adds the + of the positive ones
+export function formatPercent(value: number, withSign = false) {
+  let signDisplay: "auto" | "exceptZero" = "auto";
+  if (withSign) {
+    signDisplay = "exceptZero";
+  }
+  return value.toLocaleString(getLocale(), { style: "percent", signDisplay });
+}
+
 export function formatDate(date: string) {
   return new Date(date).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric" });
 }

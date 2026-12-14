@@ -152,6 +152,21 @@ export const en = {
   deleteWarning: "Its {count} cards go with it, and you can't undo it.",
   keepIt: "Keep it",
 
+  // Recommendations
+  recommendations: "Recommendations",
+  closeRecommendations: "Close recommendations",
+  seeRecommendations: "See recommendations",
+  recommendationsHelp: "What other {name} decks play and yours doesn't have yet.",
+  loadingRecommendations: "Loading recommendations…",
+  noRecommendations: "We don't have EDHREC data for this commander yet. It comes with the next daily update.",
+  noMatchingRecommendations: "No recommendations match those filters.",
+  allTypes: "All",
+  maxPrice: "Up to",
+  anyPrice: "Any price",
+  inDecks: "In {percent} of decks",
+  synergy: "Synergy {percent}",
+  oldData: "The data from {source} is old: it is from {date}.",
+
   // Groups of cards
   creatures: "Creatures",
   planeswalkers: "Planeswalkers",
@@ -334,6 +349,21 @@ export const es: Record<TextKey, string> = {
   deleteQuestion: "¿Borrar «{name}»?",
   deleteWarning: "Se borra con sus {count} cartas y no se puede deshacer.",
   keepIt: "Conservarlo",
+
+  // Recommendations
+  recommendations: "Recomendaciones",
+  closeRecommendations: "Cerrar recomendaciones",
+  seeRecommendations: "Ver recomendaciones",
+  recommendationsHelp: "Lo que llevan otros mazos de {name} y el tuyo todavía no.",
+  loadingRecommendations: "Cargando recomendaciones…",
+  noRecommendations: "Todavía no tenemos datos de EDHREC para este comandante. Llegarán con la próxima carga diaria.",
+  noMatchingRecommendations: "Ninguna recomendación encaja con esos filtros.",
+  allTypes: "Todos",
+  maxPrice: "Hasta",
+  anyPrice: "Cualquier precio",
+  inDecks: "En el {percent} de los mazos",
+  synergy: "Sinergia {percent}",
+  oldData: "Los datos de {source} son antiguos: son del {date}.",
 
   // Groups of cards
   creatures: "Criaturas",
