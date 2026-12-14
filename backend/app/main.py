@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException
 
-from app import auth, cards, commanders, decks, security, users
+from app import analytics, auth, cards, commanders, decks, security, users
 from app.db import connect, create_indexes, get_db, get_status
 from app.errors import error_response
 from app.etl.routes import router as etl_router
@@ -56,6 +56,7 @@ app.include_router(users.router)
 app.include_router(cards.router)
 app.include_router(commanders.router)
 app.include_router(decks.router)
+app.include_router(analytics.router)
 app.include_router(etl_router)
 
 
