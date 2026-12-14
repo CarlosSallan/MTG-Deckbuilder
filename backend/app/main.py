@@ -13,7 +13,7 @@ from app import auth, cards, commanders, decks, security, users
 from app.db import connect, create_indexes, get_db, get_status
 from app.errors import error_response
 from app.etl.routes import router as etl_router
-from app.etl.runs import close_old_runs
+from app.etl.runs import close_old_runs, get_sources
 from app.etl.schedule import run_every_day
 from app.logs import log_requests, request_id, setup_logging
 
@@ -81,8 +81,13 @@ async def database_error(request, exc):
 @app.get("/health")
 async def health():
     database = await get_status(app.state.client)
-    if database == "ok":
-        status = "ok"
-    else:
-        status = "degraded"
-    return {"status": status, "database": database}
+    if database != "ok":
+        # si no hay base de datos no miramos las fuentes
+        return {"status": "degraded", "database": database, "sources": {}}
+
+    status = "ok"
+    sources = await get_sources(get_db(app.state.client))
+    for source in sources.values():
+        if source["status"] not in ["ok", "partial"]:
+            status = "degraded"
+    return {"status": status, "database": database, "sources": sources}

@@ -75,3 +75,25 @@ async def close_old_runs(db):
     # para quitar el error si cerramos la api medio proceso 
     changes = {"status": "failed", "errors": ["la api se reinicio"], "finished_at": datetime.now(timezone.utc)}
     await db.etl_runs.update_many({"status": "running"}, {"$set": changes})
+
+
+async def get_sources(db):
+    # para ver como fue la ultima etl de cada fuente
+    sources = {}
+    for source in ETLS:
+        last = await db.etl_runs.find_one(
+            {"source": source, "status": {"$ne": "running"}}, sort=[("started_at", -1)]
+        )
+        good = await db.etl_runs.find_one(
+            {"source": source, "status": {"$in": ["ok", "partial"]}}, sort=[("started_at", -1)]
+        )
+
+        state = {"status": "never run", "last_success": None, "last_error": None}
+        if last is not None:
+            state["status"] = last["status"]
+            if last["errors"]:
+                state["last_error"] = last["errors"][-1]
+        if good is not None:
+            state["last_success"] = good["finished_at"]
+        sources[source] = state
+    return sources
