@@ -8,9 +8,10 @@ interface Props {
   card: Card;
   onClose: () => void;
   children?: ReactNode; // what can be done with the card
+  related?: ReactNode; // cards that go well with it
 }
 
-export default function CardDialog({ card, onClose, children }: Props) {
+export default function CardDialog({ card, onClose, children, related }: Props) {
   return (
     <Dialog label={card.name} onClose={onClose}>
       <div className="card-detail">
@@ -32,6 +33,7 @@ export default function CardDialog({ card, onClose, children }: Props) {
           </div>
         </div>
       </div>
+      {related}
     </Dialog>
   );
 }

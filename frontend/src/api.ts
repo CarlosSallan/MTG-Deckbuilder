@@ -13,6 +13,10 @@ export class ApiError extends Error {
   }
 }
 
+export function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export function getUser() {
   return localStorage.getItem("deckforge.user");
 }

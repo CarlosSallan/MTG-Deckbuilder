@@ -165,6 +165,11 @@ export const en = {
   anyPrice: "Any price",
   inDecks: "In {percent} of decks",
   synergy: "Synergy {percent}",
+  goesWith: "Goes well with",
+  askingCard: "Asking EDHREC which cards are played with it…",
+  noGoesWith: "EDHREC has no data for this card, or it isn't answering right now.",
+  noGoesWithInColors: "There are no cards of your colors that go especially well with it.",
+  lift: "{count}× more than usual",
   oldData: "The data from {source} is old: it is from {date}.",
 
   // Groups of cards
@@ -365,6 +370,11 @@ export const es: Record<TextKey, string> = {
   anyPrice: "Cualquier precio",
   inDecks: "En el {percent} de los mazos",
   synergy: "Sinergia {percent}",
+  goesWith: "Va bien con",
+  askingCard: "Preguntando a EDHREC qué cartas se juegan con ella…",
+  noGoesWith: "EDHREC no tiene datos de esta carta, o no responde ahora mismo.",
+  noGoesWithInColors: "No hay cartas de tus colores que vayan especialmente bien con ella.",
+  lift: "{count}× más de lo normal",
   oldData: "Los datos de {source} son antiguos: son del {date}.",
 
   // Groups of cards

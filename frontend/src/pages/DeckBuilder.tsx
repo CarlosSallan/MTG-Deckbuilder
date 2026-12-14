@@ -7,6 +7,7 @@ import CardSearch from "../components/CardSearch";
 import ColorBar from "../components/ColorBar";
 import DeckStats from "../components/DeckStats";
 import Dialog from "../components/Dialog";
+import GoesWith from "../components/GoesWith";
 import { ManaText } from "../components/Mana";
 import Notice from "../components/Notice";
 import Recommendations from "../components/Recommendations";
@@ -312,12 +313,21 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
         )}
         {panel === "recommendations" && (
           <aside className="side-panel" aria-label={t("recommendations")}>
-            <Recommendations deck={deck} actions={renderActions} />
+            <Recommendations deck={deck} colors={colors} actions={renderActions} />
           </aside>
         )}
       </div>
 
-      {openCard && <CardDialog card={openCard} onClose={() => setOpenCard(null)} />}
+      {openCard && (
+        <CardDialog
+          key={openCard.id}
+          card={openCard}
+          onClose={() => setOpenCard(null)}
+          related={<GoesWith card={openCard} colors={colors} actions={renderActions} onOpen={setOpenCard} />}
+        >
+          {renderActions(openCard)}
+        </CardDialog>
+      )}
       {message && (
         <div className={messageClass} role="status">
           <p>{message.text}</p>

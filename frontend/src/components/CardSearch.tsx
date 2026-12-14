@@ -4,6 +4,7 @@ import { formatPrice, type Card, type SearchResult } from "../data";
 import { getErrorText } from "../errors";
 import { formatNumber, getCurrency, t } from "../settings";
 import CardDialog from "./CardDialog";
+import GoesWith from "./GoesWith";
 import Notice from "./Notice";
 import SyntaxGuide from "./SyntaxGuide";
 
@@ -120,7 +121,12 @@ export default function CardSearch({ query, onSearch, colors = "", actions }: Pr
         />
       )}
       {openCard && (
-        <CardDialog card={openCard} onClose={() => setOpenCard(null)}>
+        <CardDialog
+          key={openCard.id}
+          card={openCard}
+          onClose={() => setOpenCard(null)}
+          related={<GoesWith card={openCard} colors={colors} actions={actions} onOpen={setOpenCard} />}
+        >
           {actions(openCard)}
         </CardDialog>
       )}

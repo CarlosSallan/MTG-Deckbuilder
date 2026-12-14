@@ -1,11 +1,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api";
-import { formatPrice, type Card, type Deck, type RecommendationResult } from "../data";
+import { formatPrice, type Card, type Deck, type Recommendation, type RecommendationResult } from "../data";
 import { getErrorText } from "../errors";
 import { formatDate, formatMoney, formatPercent, getCurrency, t } from "../settings";
 import type { TextKey } from "../texts";
 import CardDialog from "./CardDialog";
+import GoesWith from "./GoesWith";
 import Notice from "./Notice";
+
+type Result = RecommendationResult<Recommendation>;
 
 const PAGE_SIZE = 9;
 const PRICES = [1, 2, 5, 10, 25, 50];
@@ -17,16 +20,17 @@ const CATEGORIES: TextKey[] = [
 
 interface Props {
   deck: Deck;
+  colors: string;
   actions: (card: Card) => ReactNode;
 }
 
 // Cards that other decks with the same commander play
-export default function Recommendations({ deck, actions }: Props) {
+export default function Recommendations({ deck, colors, actions }: Props) {
   const [category, setCategory] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<RecommendationResult | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [openCard, setOpenCard] = useState<Card | null>(null);
@@ -44,7 +48,7 @@ export default function Recommendations({ deck, actions }: Props) {
     }
     setIsLoading(true);
     setError("");
-    api<RecommendationResult>("GET", `/decks/${deck.id}/recommendations?${params}`)
+    api<Result>("GET", `/decks/${deck.id}/recommendations?${params}`)
       .then((data) => {
         if (ignore) {
           return;
@@ -115,7 +119,12 @@ export default function Recommendations({ deck, actions }: Props) {
         <Results result={result} isLoading={isLoading} page={page} onPage={setPage} onOpen={setOpenCard} actions={actions} />
       )}
       {openCard && (
-        <CardDialog card={openCard} onClose={() => setOpenCard(null)}>
+        <CardDialog
+          key={openCard.id}
+          card={openCard}
+          onClose={() => setOpenCard(null)}
+          related={<GoesWith card={openCard} colors={colors} actions={actions} onOpen={setOpenCard} />}
+        >
           {actions(openCard)}
         </CardDialog>
       )}
@@ -124,7 +133,7 @@ export default function Recommendations({ deck, actions }: Props) {
 }
 
 interface ResultsProps {
-  result: RecommendationResult;
+  result: Result;
   isLoading: boolean;
   page: number;
   onPage: (page: number) => void;

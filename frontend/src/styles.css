@@ -219,6 +219,11 @@ dialog::backdrop { background: rgb(6 11 12 / 0.75); }
 .card-detail h2 { font-size: 1.5rem; }
 .oracle { white-space: pre-line; }
 
+.goes-with { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.goes-with h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.goes-with .grid { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 18px 12px; }
+.goes-with figcaption { flex-wrap: wrap; }
+
 @media (max-width: 1200px) {
   .editor-body, .editor-body.with-panel { grid-template-columns: minmax(0, 1fr); }
   .preview { display: none; }

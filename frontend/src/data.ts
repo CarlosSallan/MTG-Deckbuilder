@@ -53,15 +53,21 @@ export interface Recommendation extends Card {
   synergy: number; // how much more than in other decks of the same colors
 }
 
+export interface RelatedCard extends Card {
+  inclusion: number; // part of the decks with the first card that also play this one
+  lift: number; // how many times more than by chance
+}
+
 export interface Source {
   source: string;
   updated_at: string | null;
   stale: boolean;
 }
 
-export interface RecommendationResult {
-  data: Recommendation[];
-  meta: { total: number; sources: Source[]; missing: string[] };
+export interface RecommendationResult<T> {
+  data: T[];
+  // pending: how many cards the API is still asking EDHREC for
+  meta: { total: number; sources: Source[]; missing: string[]; pending: number };
 }
 
 export const DECK_SIZE = 100;
