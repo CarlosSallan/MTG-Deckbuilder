@@ -232,6 +232,7 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .admin-table th { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
 .admin-table th, .admin-table td { padding: 8px 20px 8px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .admin-table td:last-child { padding-right: 0; }
+.admin-table button { float: right; }
 .admin-table .run-errors { width: 45%; min-width: 220px; color: var(--muted); font-size: 0.9rem; white-space: normal; overflow-wrap: anywhere; }
 .admin .pages { margin-top: 14px; }
 .run-status::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--muted); }

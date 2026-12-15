@@ -229,6 +229,15 @@ export const en = {
   duration: "Duration",
   stored: "Stored",
   errors: "Errors",
+  users: "Users",
+  you: "(you)",
+  role: "Role",
+  roleOf: "Role of {name}",
+  allRoles: "All",
+  roleUser: "User",
+  roleAdmin: "Admin",
+  deleteUser: "Delete user",
+  deleteUserWarning: "They won't be able to log in again. Their decks stay in the database.",
 };
 
 export type TextKey = keyof typeof en;
@@ -463,4 +472,13 @@ export const es: Record<TextKey, string> = {
   duration: "Duración",
   stored: "Guardado",
   errors: "Errores",
+  users: "Usuarios",
+  you: "(tú)",
+  role: "Rol",
+  roleOf: "Rol de {name}",
+  allRoles: "Todos",
+  roleUser: "Usuario",
+  roleAdmin: "Admin",
+  deleteUser: "Eliminar usuario",
+  deleteUserWarning: "No podrá volver a entrar. Sus mazos se quedan en la base de datos.",
 };
