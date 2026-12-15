@@ -11,6 +11,17 @@ from app.etl.scryfall import get_today
 URL = "https://json.edhrec.com/pages"
 MAX_FAILS = 3
 MAX_RELATED = 50
+# como llama edhrec a cada tipo
+TYPES = {
+    "creature": "creatures",
+    "planeswalker": "planeswalkers",
+    "battle": "battles",
+    "instant": "instants",
+    "sorcery": "sorceries",
+    "artifact": "artifacts",
+    "enchantment": "enchantments",
+    "land": "lands",
+}
 
 source = Source("edhrec", 1)
 
@@ -73,6 +84,17 @@ def clean_recommendations(page, names):
     return list(cards.values())
 
 
+# saca cuantas cartas de cada tipo y de cada coste lleva el mazo medio
+def clean_average(page):
+    curve = page.get("panels", {}).get("mana_curve")
+    if not curve:
+        return None
+    types = {}
+    for name, our_name in TYPES.items():
+        types[our_name] = page.get(name, 0)
+    return {"types": types, "curve": curve}
+
+
 # saca las 50 cartas que mejor van con una carta
 def clean_related(page, names):
     # cogemos solo las que tienen lift
@@ -104,9 +126,9 @@ def clean_related(page, names):
 
 async def load_commander(db, commander_id, slug, names):
     page = await get_page("commanders", slug)
-    cards = clean_recommendations(page, names)
+    data = {"cards": clean_recommendations(page, names), "average": clean_average(page)}
     await db.commander_recs.update_one(
-        {"commander_id": commander_id, "date": get_today()}, {"$set": {"cards": cards}}, upsert=True
+        {"commander_id": commander_id, "date": get_today()}, {"$set": data}, upsert=True
     )
 
 
