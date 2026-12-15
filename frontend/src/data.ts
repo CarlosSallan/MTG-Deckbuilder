@@ -71,6 +71,21 @@ export interface RecommendationResult<T> {
   meta: { total: number; sources: Source[]; missing: string[]; pending: number };
 }
 
+// The average is null when EDHREC has no data
+interface Comparison {
+  deck: number;
+  average: number | null;
+}
+
+export interface Analysis {
+  data: {
+    average_cmc: { deck: number | null; average: number | null };
+    types: (Comparison & { type: TextKey })[];
+    curve: (Comparison & { cmc: number })[];
+  };
+  meta: { sources: Source[]; missing: string[]; pending: number };
+}
+
 export const DECK_SIZE = 100;
 export const COLORS = ["W", "U", "B", "R", "G"];
 

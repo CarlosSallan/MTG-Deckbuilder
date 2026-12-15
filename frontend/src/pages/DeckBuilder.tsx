@@ -303,7 +303,7 @@ function Editor({ deck, onChange }: { deck: Deck; onChange: (deck: Deck) => void
             </div>
           )}
 
-          {deck.cards.length > 0 && <DeckStats commander={deck.commander} cards={deck.cards} />}
+          {deck.cards.length > 0 && <DeckStats deck={deck} />}
         </section>
 
         {panel === "search" && (
