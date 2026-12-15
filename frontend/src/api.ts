@@ -21,8 +21,13 @@ export function getUser() {
   return localStorage.getItem("deckforge.user");
 }
 
+export function getRole() {
+  return localStorage.getItem("deckforge.role");
+}
+
 function clearSession() {
   localStorage.removeItem("deckforge.user");
+  localStorage.removeItem("deckforge.role");
   localStorage.removeItem("deckforge.access");
   localStorage.removeItem("deckforge.refresh");
 }
@@ -55,6 +60,7 @@ async function refreshToken() {
   }
   const data = await response.json();
   localStorage.setItem("deckforge.access", data.access_token);
+  localStorage.setItem("deckforge.role", data.role);
   return true;
 }
 
@@ -83,8 +89,9 @@ export async function api<T>(method: string, path: string, body?: object): Promi
 
 export async function login(username: string, password: string) {
   clearSession();
-  const tokens = await api<{ access_token: string; refresh_token: string }>("POST", "/auth/login", { username, password });
+  const tokens = await api<{ access_token: string; refresh_token: string; role: string }>("POST", "/auth/login", { username, password });
   localStorage.setItem("deckforge.user", username);
+  localStorage.setItem("deckforge.role", tokens.role);
   localStorage.setItem("deckforge.access", tokens.access_token);
   localStorage.setItem("deckforge.refresh", tokens.refresh_token);
 }

@@ -90,6 +90,10 @@ export function formatDate(date: string) {
   return new Date(date).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
+export function formatDateTime(date: string) {
+  return new Date(date).toLocaleString(getLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 export function formatMoney(value: number | null) {
   if (value == null) {
     return "—";

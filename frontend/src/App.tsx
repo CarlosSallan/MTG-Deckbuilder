@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate } from "react-router";
-import { getUser, logout } from "./api";
+import { getRole, getUser, logout } from "./api";
 import SettingsMenu from "./components/SettingsMenu";
+import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Decks from "./pages/Decks";
 import DeckBuilder from "./pages/DeckBuilder";
@@ -32,6 +33,7 @@ function Layout({ onSettings }: { onSettings: () => void }) {
           <NavLink to="/decks">{t("decks")}</NavLink>
           <NavLink to="/explorer">{t("commanders")}</NavLink>
           <NavLink to="/library">{t("cards")}</NavLink>
+          {getRole() === "admin" && <NavLink to="/admin">{t("admin")}</NavLink>}
         </nav>
         <SettingsMenu onChange={onSettings} />
         <span className="user">
@@ -63,6 +65,7 @@ export default function App() {
         <Route path="/decks/:id" element={<DeckBuilder />} />
         <Route path="/explorer" element={<Explorer />} />
         <Route path="/library" element={<Library />} />
+        <Route path="/admin" element={<Admin />} />
       </Route>
       <Route path="*" element={<Navigate to="/decks" replace />} />
     </Routes>

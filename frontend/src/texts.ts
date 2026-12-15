@@ -209,6 +209,26 @@ export const en = {
   costColorsHelp: "Mana symbols of each color you need to pay.",
   colorCards: "Cards: {count}",
   colorSymbols: "Mana symbols: {count}",
+
+  // Admin
+  admin: "Admin",
+  scryfallHelp: "Every card, with its prices of today. It takes a few minutes.",
+  edhrecHelp: "The 100 most played commanders and what people play with them.",
+  onDemand: "EDHREC on demand",
+  onDemandHelp: "What the decks of the users need and wasn't saved yet. It starts by itself.",
+  runNow: "Run now",
+  alreadyRunning: "That load is already running.",
+  neverRun: "It has never run.",
+  loadingData: "Loading…",
+  status: "Status",
+  statusRunning: "Running…",
+  statusOk: "OK",
+  statusPartial: "With errors",
+  statusFailed: "Failed",
+  startedAt: "Started",
+  duration: "Duration",
+  stored: "Stored",
+  errors: "Errors",
 };
 
 export type TextKey = keyof typeof en;
@@ -423,4 +443,24 @@ export const es: Record<TextKey, string> = {
   costColorsHelp: "Símbolos de maná de cada color que hay que pagar.",
   colorCards: "Cartas: {count}",
   colorSymbols: "Símbolos de maná: {count}",
+
+  // Admin
+  admin: "Admin",
+  scryfallHelp: "Todas las cartas, con los precios de hoy. Tarda unos minutos.",
+  edhrecHelp: "Los 100 comandantes más jugados y lo que lleva la gente con ellos.",
+  onDemand: "EDHREC bajo demanda",
+  onDemandHelp: "Lo que necesitan los mazos de los usuarios y no estaba guardado. Se lanza sola.",
+  runNow: "Lanzar ahora",
+  alreadyRunning: "Esa carga ya está en marcha.",
+  neverRun: "Todavía no se ha lanzado.",
+  loadingData: "Cargando…",
+  status: "Estado",
+  statusRunning: "En marcha…",
+  statusOk: "Bien",
+  statusPartial: "Con errores",
+  statusFailed: "Ha fallado",
+  startedAt: "Inicio",
+  duration: "Duración",
+  stored: "Guardado",
+  errors: "Errores",
 };
