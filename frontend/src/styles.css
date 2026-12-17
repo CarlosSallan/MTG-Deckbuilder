@@ -206,7 +206,7 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .curve-total { position: relative; font-size: 0.9rem; }
 .curve-label { width: 100%; padding-top: 2px; border-top: 1px solid var(--line); text-align: center; font-size: 0.9rem; color: var(--muted); }
 .tooltip { display: none; position: absolute; z-index: 5; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: 220px; padding: 8px 10px; border-radius: 6px; background: var(--raised); font-size: 0.85rem; line-height: 1.3; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
-.curve li:hover .tooltip, .curve li:focus .tooltip, .color-bar li:hover .tooltip, .color-bar li:focus .tooltip { display: block; }
+.curve li:hover .tooltip, .curve li:focus .tooltip, .color-bar li:hover .tooltip, .color-bar li:focus .tooltip, .price-days li:hover .tooltip, .price-days li:focus .tooltip { display: block; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .deck-key, .average-key { width: 12px; height: 12px; border-radius: 3px; background: var(--paper); }
 .average-key { margin-left: 10px; background: var(--average); }
@@ -221,6 +221,25 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .symbols li { display: flex; align-items: center; gap: 10px; padding: 5px 60px 5px 0; }
 .symbols-bar { height: 16px; min-width: 1px; border-radius: 0 4px 4px 0; background: var(--paper); }
 .symbols li span:last-child { margin-right: -60px; }
+.price-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.price-now strong { font-size: 1.5rem; line-height: 1.2; }
+.price-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; max-width: 420px; margin-bottom: 12px; font-size: 0.85rem; color: var(--muted); }
+.price-labels { display: flex; flex-direction: column; justify-content: space-between; margin: -0.7em 0; text-align: right; }
+.price-plot { position: relative; height: 130px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.price-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.price-plot polyline { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.price-days li { position: absolute; top: 0; bottom: 0; }
+.price-days li:hover, .price-days li:focus { background: linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat; }
+.price-point { display: none; position: absolute; left: 50%; width: 12px; height: 12px; transform: translate(-50%, 50%); border: 2px solid var(--mat); border-radius: 50%; background: var(--paper); }
+.with-points .price-point, .price-days li:hover .price-point, .price-days li:focus .price-point { display: block; }
+.price-days .tooltip { width: 170px; color: var(--text); pointer-events: none; }
+.price-days .from-left { left: 0; transform: none; }
+.price-days .from-right { left: auto; right: 0; transform: none; }
+.price-dates { grid-column: 2; display: flex; justify-content: space-between; }
+.price-table { width: 100%; max-width: 420px; margin-bottom: 12px; border-collapse: collapse; }
+.price-table th { padding: 5px 0; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+.price-table thead th { font-size: 0.9rem; color: var(--muted); }
+.price-table td, .price-table th:nth-child(n + 2) { padding-left: 14px; text-align: right; white-space: nowrap; }
 
 /* Admin */
 .admin { max-width: 1000px; margin: 0 auto; }

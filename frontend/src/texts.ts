@@ -209,6 +209,15 @@ export const en = {
   costColorsHelp: "Mana symbols of each color you need to pay.",
   colorCards: "Cards: {count}",
   colorSymbols: "Mana symbols: {count}",
+  priceHistory: "Price history",
+  priceHistoryHelp: "What the cards of your deck cost each day, with the cheapest print of each one.",
+  sinceDay: "since {date}",
+  noPrices: "There are no saved prices for these cards yet.",
+  missingDays: "Days without data: {days}",
+  estimatedPrices: "Cards without a price that day: {count}. They use the last one we had.",
+  mostExpensive: "Most expensive",
+  priceChange: "Change",
+  withoutPrice: "They don't count because they have no price: {names}",
 
   // Admin
   admin: "Admin",
@@ -452,6 +461,15 @@ export const es: Record<TextKey, string> = {
   costColorsHelp: "Símbolos de maná de cada color que hay que pagar.",
   colorCards: "Cartas: {count}",
   colorSymbols: "Símbolos de maná: {count}",
+  priceHistory: "Historial de precio",
+  priceHistoryHelp: "Lo que cuestan cada día las cartas de tu mazo, con la versión más barata de cada una.",
+  sinceDay: "desde el {date}",
+  noPrices: "Todavía no hay precios guardados de estas cartas.",
+  missingDays: "Días sin datos: {days}",
+  estimatedPrices: "Cartas sin precio ese día: {count}. Usan el último que teníamos.",
+  mostExpensive: "Las más caras",
+  priceChange: "Cambio",
+  withoutPrice: "No cuentan porque no tienen precio: {names}",
 
   // Admin
   admin: "Admin",

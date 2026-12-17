@@ -86,6 +86,24 @@ export interface Analysis {
   meta: { sources: Source[]; missing: string[]; pending: number };
 }
 
+export interface PriceDay {
+  date: string;
+  price: number;
+  estimated: number; // cards without a price that day, they use the last one we had
+}
+
+export interface DeckPrice {
+  data: {
+    currency: string;
+    price: number | null;
+    change: number | null; // from the first day to the last one
+    change_percent: number | null;
+    history: PriceDay[];
+    cards: { id: string; name: string; qty: number; price: number; change: number }[]; // the most expensive first
+  };
+  meta: { missing_days: string[]; without_price: string[] };
+}
+
 export const DECK_SIZE = 100;
 export const COLORS = ["W", "U", "B", "R", "G"];
 

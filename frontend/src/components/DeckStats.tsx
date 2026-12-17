@@ -5,6 +5,7 @@ import { getErrorText } from "../errors";
 import { formatNumber, t } from "../settings";
 import { ManaText } from "./Mana";
 import Notice from "./Notice";
+import PriceHistory from "./PriceHistory";
 import TypeComparison from "./TypeComparison";
 
 const LAST_VALUE = 7; // 7 and more go together
@@ -150,6 +151,7 @@ export default function DeckStats({ deck }: { deck: Deck }) {
           </ul>
         </section>
       )}
+      <PriceHistory deck={deck} />
     </div>
   );
 }

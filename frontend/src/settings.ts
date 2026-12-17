@@ -78,25 +78,35 @@ export function formatNumber(value: number) {
 }
 
 // withSign adds the + of the positive ones
-export function formatPercent(value: number, withSign = false) {
-  let signDisplay: "auto" | "exceptZero" = "auto";
+function getSignDisplay(withSign: boolean) {
   if (withSign) {
-    signDisplay = "exceptZero";
+    return "exceptZero";
   }
-  return value.toLocaleString(getLocale(), { style: "percent", signDisplay });
+  return "auto";
+}
+
+export function formatPercent(value: number, withSign = false, decimals = 0) {
+  return value.toLocaleString(getLocale(), {
+    style: "percent", signDisplay: getSignDisplay(withSign), maximumFractionDigits: decimals,
+  });
 }
 
 export function formatDate(date: string) {
   return new Date(date).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
+// For the days of the API, that are in UTC
+export function formatDay(date: string) {
+  return new Date(date).toLocaleDateString(getLocale(), { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
 export function formatDateTime(date: string) {
   return new Date(date).toLocaleString(getLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-export function formatMoney(value: number | null) {
+export function formatMoney(value: number | null, withSign = false) {
   if (value == null) {
     return "—";
   }
-  return value.toLocaleString(getLocale(), { style: "currency", currency });
+  return value.toLocaleString(getLocale(), { style: "currency", currency, signDisplay: getSignDisplay(withSign) });
 }
