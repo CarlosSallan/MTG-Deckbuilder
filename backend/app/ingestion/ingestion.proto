@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package deckforge.ingestion.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service Ingestion {
+  rpc StartRun (StartRunRequest) returns (Run);
+  rpc GetRun (GetRunRequest) returns (Run);
+  rpc WatchRun (GetRunRequest) returns (stream RunEvent);
+}
+
+message StartRunRequest {
+  string source = 1;  // scryfall, edhrec o edhrec_on_demand
+  string request_key = 2;
+
+  // solo para edhrec_on_demand, lo que hay que pedir
+  string kind = 3;  // commanders o cards
+  repeated string card_ids = 4;
+  bool first = 5;  // las pone las primeras de la cola
+}
+
+message GetRunRequest {
+  string run_id = 1;
+}
+
+message Run {
+  string run_id = 1;
+  string source = 2;
+  // running, ok, partial o failed
+  string status = 3;  
+  int32 fetched = 4;
+  int32 stored = 5;
+  repeated string errors = 6;
+  google.protobuf.Timestamp started_at = 7;
+  //si esta vacio esq no ha acabado
+  google.protobuf.Timestamp finished_at = 8;
+  // lo que queda en la cola de edhrec_on_demand
+  int32 pending = 9;
+}
+
+message RunEvent {
+  string run_id = 1;
+  string status = 2;
+  int32 fetched = 3;
+  int32 stored = 4;
+  repeated string errors = 5;
+  bool finished = 6;
+}
