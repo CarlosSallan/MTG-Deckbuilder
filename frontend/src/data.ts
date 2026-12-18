@@ -1,4 +1,4 @@
-import { formatMoney, getCurrency } from "./settings";
+import { formatMoney, formatNumber, getCurrency, t } from "./settings";
 import type { TextKey } from "./texts";
 
 export interface Card {
@@ -102,6 +102,65 @@ export interface DeckPrice {
     cards: { id: string; name: string; qty: number; price: number; change: number }[]; // the most expensive first
   };
   meta: { missing_days: string[]; without_price: string[] };
+}
+
+// r goes from -1 to 1. n is how many points were compared
+export interface Correlation {
+  r: number | null;
+  n: number;
+}
+
+export interface CommanderTrend {
+  id: string;
+  rank: number;
+  rank_change: number; // positive when it goes up in the ranking
+  num_decks: number;
+  decks_change_percent: number | null;
+  price: number | null;
+  price_change_percent: number | null;
+  history: { date: string; rank: number; num_decks: number; price: number | null }[];
+}
+
+export interface CommanderTrends {
+  data: {
+    correlation: { decks_vs_price: Correlation; decks_change_vs_price_change: Correlation };
+    commanders: CommanderTrend[];
+  };
+  meta: { available_from: string | null };
+}
+
+export interface CardTrend {
+  data: {
+    price_change_percent: number | null;
+    decks_change_percent: number | null;
+    correlation: Correlation;
+    // num_decks: decks of the saved commanders that play it, of_commanders: how many commanders we saved that day
+    history: { date: string; price: number | null; num_decks: number; of_commanders: number }[];
+  };
+}
+
+// What a correlation means, in words
+export function describeCorrelation(correlation: Correlation) {
+  const { r } = correlation;
+  if (r === null) {
+    return t("correlationUnknown");
+  }
+  const value = formatNumber(r);
+  const size = Math.abs(r);
+  if (size < 0.2) {
+    return t("correlationNone", { r: value });
+  }
+  let strength = t("strengthWeak");
+  if (size >= 0.5) {
+    strength = t("strengthMedium");
+  }
+  if (size >= 0.8) {
+    strength = t("strengthStrong");
+  }
+  if (r > 0) {
+    return t("correlationSame", { r: value, strength });
+  }
+  return t("correlationOpposite", { r: value, strength });
 }
 
 export const DECK_SIZE = 100;
