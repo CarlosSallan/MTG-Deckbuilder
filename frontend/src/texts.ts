@@ -247,6 +247,14 @@ export const en = {
   popularVsPrice: "Are the most played ones the most expensive?",
   risingVsPrice: "Do the ones gaining decks get more expensive?",
   noTrends: "The changes of each commander couldn't be loaded.",
+  alerts: "Alerts",
+  alertFrom: "Price changes from",
+  alertsHelp: "Cards of your decks, compared with the prices of {date}.",
+  noAlerts: "No card of your decks changed its price by {percent} or more in {days} days, and none was banned.",
+  alertBanned: "Banned in Commander",
+  alertUp: "Up {percent}",
+  alertDown: "Down {percent}",
+  inDecksNamed: "In",
 
   // Admin
   admin: "Admin",
@@ -528,6 +536,14 @@ export const es: Record<TextKey, string> = {
   popularVsPrice: "¿Los más jugados son los más caros?",
   risingVsPrice: "¿Los que ganan mazos se encarecen?",
   noTrends: "No se han podido cargar los cambios de cada comandante.",
+  alerts: "Avisos",
+  alertFrom: "Cambios de precio desde",
+  alertsHelp: "Cartas de tus mazos, comparadas con los precios del {date}.",
+  noAlerts: "Ninguna carta de tus mazos ha cambiado de precio un {percent} o más en {days} días, y no han prohibido ninguna.",
+  alertBanned: "Prohibida en Commander",
+  alertUp: "Sube {percent}",
+  alertDown: "Baja {percent}",
+  inDecksNamed: "En",
 
   // Admin
   admin: "Admin",

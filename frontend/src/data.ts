@@ -139,6 +139,20 @@ export interface CardTrend {
   };
 }
 
+export interface Alert {
+  type: "banned" | "price_up" | "price_down";
+  card: { id: string; name: string };
+  decks: { id: string; name: string }[];
+  old_price?: number;
+  new_price?: number;
+  change_percent?: number;
+}
+
+export interface AlertResult {
+  data: Alert[];
+  meta: { compared_from: string | null; missing: string[] };
+}
+
 // What a correlation means, in words
 export function describeCorrelation(correlation: Correlation) {
   const { r } = correlation;

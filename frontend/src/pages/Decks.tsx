@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api } from "../api";
+import Alerts from "../components/Alerts";
 import CardPicker from "../components/CardPicker";
 import { IdentityStrip } from "../components/Mana";
 import Notice from "../components/Notice";
@@ -33,6 +34,7 @@ export default function Decks() {
         )}
         {!decks && !error && <p className="muted">{t("loadingDecks")}</p>}
         {decks?.length === 0 && <p className="muted">{t("noDecks")}</p>}
+        {decks && decks.length > 0 && <Alerts />}
         <div className="grid deck-grid">
           {decks?.map((deck) => (
             <Link key={deck.id} to={`/decks/${deck.id}`} className="deck-tile">

@@ -250,6 +250,12 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .explorer-filters .color-filter { margin: 0; }
 .correlations { margin-bottom: 24px; }
 .correlations p { margin-bottom: 4px; }
+.alerts { max-width: 760px; margin-bottom: 32px; padding: 18px 20px; border-radius: 10px; background: var(--surface); }
+.alerts .admin-title { margin-bottom: 4px; }
+.alerts ul { margin-top: 8px; }
+.alert { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.alert-title { min-width: 150px; font-weight: 700; color: var(--paper); }
+.alert[data-type="banned"] .alert-title { color: var(--danger); }
 
 /* Admin */
 .admin { max-width: 1000px; margin: 0 auto; }
