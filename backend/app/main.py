@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -8,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException
 
-from app import alerts, analytics, auth, cards, commanders, decks, prices, security, trends, users
+from app import alerts, analytics, auth, cards, commanders, decks, prices, security, trends, usage, users
 from app.db import connect, create_indexes, get_db, get_status
 from app.errors import error_response
 from app.etl.routes import router as etl_router
@@ -32,9 +33,12 @@ async def lifespan(app):
         except PyMongoError as e:
             # si no hay base de datos arranca igual
             logger.warning("Could not create the indexes: %s", type(e).__name__)
+        saver = asyncio.create_task(usage.save_every(get_db(client)))
     yield
     await ingestion.close_channel()
     if client:
+        saver.cancel()
+        await usage.save_pending(get_db(client))
         await client.close()
 
 
@@ -59,6 +63,7 @@ app.include_router(analytics.router)
 app.include_router(prices.router)
 app.include_router(trends.router)
 app.include_router(alerts.router)
+app.include_router(usage.router)
 app.include_router(etl_router)
 
 

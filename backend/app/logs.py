@@ -5,6 +5,7 @@ import uuid
 from contextvars import ContextVar
 from datetime import datetime, timezone
 
+from app import usage
 from app.errors import error_response
 
 request_id = ContextVar("request_id", default=None)
@@ -57,5 +58,6 @@ async def log_requests(request, call_next):
     }
     
     logger.info("Request", extra={"data": data})
+    usage.add(request, response.status_code, data["ms"])
     response.headers["X-Request-ID"] = request_id.get()
     return response
