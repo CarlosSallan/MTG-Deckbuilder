@@ -16,7 +16,7 @@ ETLS = {"scryfall": scryfall.run, "edhrec": edhrec.run, "edhrec_on_demand": on_d
 running = {}
 
 
-async def start_run(db, source):
+async def start_run(db, source, request_key=""):
     # lanza la etl en segundo plano
     if source in running:
         return None
@@ -32,6 +32,9 @@ async def start_run(db, source):
         "stored": 0,
         "errors": [],
     }
+    # sin clave no se guarda
+    if request_key:
+        run["request_key"] = request_key
     try:
         await db.etl_runs.insert_one(run)
     except PyMongoError:

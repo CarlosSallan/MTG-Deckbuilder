@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -13,8 +12,8 @@ from app import analytics, auth, cards, commanders, decks, prices, security, use
 from app.db import connect, create_indexes, get_db, get_status
 from app.errors import error_response
 from app.etl.routes import router as etl_router
-from app.etl.runs import close_old_runs, get_sources
-from app.etl.schedule import run_every_day
+from app.etl.runs import get_sources
+from app.ingestion import client as ingestion
 from app.logs import log_requests, request_id, setup_logging
 
 setup_logging()
@@ -25,17 +24,17 @@ logger = logging.getLogger("deckforge")
 async def lifespan(app):
     client = connect()
     app.state.client = client
+    # las etl van en el servicio de ingesta, aqui solo le llamamos
+    ingestion.open_channel()
     if client:
         try:
             await create_indexes(get_db(client))
-            await close_old_runs(get_db(client))
         except PyMongoError as e:
             # si no hay base de datos arranca igual
             logger.warning("Could not create the indexes: %s", type(e).__name__)
-        daily = asyncio.create_task(run_every_day(get_db(client)))
     yield
+    await ingestion.close_channel()
     if client:
-        daily.cancel()
         await client.close()
 
 
@@ -83,13 +82,16 @@ async def database_error(request, exc):
 @app.get("/health")
 async def health():
     database = await get_status(app.state.client)
+    service = await ingestion.get_status()
     if database != "ok":
         # si no hay base de datos no miramos las fuentes
-        return {"status": "degraded", "database": database, "sources": {}}
+        return {"status": "degraded", "database": database, "ingestion": service, "sources": {}}
 
     status = "ok"
+    if service != "ok":
+        status = "degraded"
     sources = await get_sources(get_db(app.state.client))
     for source in sources.values():
         if source["status"] not in ["ok", "partial"]:
             status = "degraded"
-    return {"status": status, "database": database, "sources": sources}
+    return {"status": status, "database": database, "ingestion": service, "sources": sources}

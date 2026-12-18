@@ -1,9 +1,9 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from app.auth import database, only_admin
-from app.etl.runs import start_run
+from app.ingestion import client as ingestion
 
 
 router = APIRouter(prefix="/etl", tags=["etl"], dependencies=[Depends(only_admin)])
@@ -16,12 +16,15 @@ def to_json(run):
     return run
 
 
+@router.get("/runs/{run_id}")
+async def get_run(run_id: str = Path(max_length=64)):
+    return ingestion.to_json(await ingestion.get_run(run_id))
+
+
 @router.post("/{source}/run", status_code=202)
-async def run_etl(source: SourceName, db=Depends(database)):
-    run_id = await start_run(db, source)
-    if run_id is None:
-        raise HTTPException(409, "esta etl ya esta en marcha")
-    return {"run_id": run_id, "status": "running"}
+async def run_etl(source: SourceName):
+    run = await ingestion.start_run(source)
+    return {"run_id": run.run_id, "status": run.status}
 
 
 @router.get("/{source}/results")

@@ -4,6 +4,16 @@ services:
     ports:
       - "8001:8000"
     env_file: .env
+    environment:
+      INGESTION_URL: ingestion:50051
+    depends_on:
+      - ingestion
+
+  # sin ports, solo se llega desde la api
+  ingestion:
+    build: ./backend
+    command: ["python", "-m", "app.ingestion.server"]
+    env_file: .env
 
   web:
     build: ./frontend

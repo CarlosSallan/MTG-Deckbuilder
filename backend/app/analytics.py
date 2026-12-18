@@ -6,8 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from app.auth import current_user, database
 from app.cards import to_json
 from app.decks import find_card, find_deck
-from app.etl import on_demand
-from app.etl.runs import start_run
+from app.ingestion import client as ingestion
 from app.search import only_colors
 
 router = APIRouter(tags=["analytics"], dependencies=[Depends(current_user)])
@@ -61,13 +60,12 @@ async def get_prices_date(db):
 
 async def ask_edhrec(db, kind, cards, first=False):
     # pide lo que falta en segundo plano y devuelve cuantas quedan
-    waiting = 0
+    if not cards:
+        return 0
+    ids = []
     for card in cards:
-        if on_demand.add(kind, card, first):
-            waiting += 1
-    if waiting > 0:
-        await start_run(db, "edhrec_on_demand")
-    return waiting
+        ids.append(card["_id"])
+    return await ingestion.ask_edhrec(kind, ids, first)
 
 
 async def get_matches(deck, db):
