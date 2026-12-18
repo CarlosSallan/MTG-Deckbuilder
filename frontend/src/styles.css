@@ -256,6 +256,13 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .alert { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 .alert-title { min-width: 150px; font-weight: 700; color: var(--paper); }
 .alert[data-type="banned"] .alert-title { color: var(--danger); }
+.usage-total { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 20px; }
+.usage-total dt { font-size: 0.85rem; color: var(--muted); }
+.usage-total dd { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.admin h3 { margin: 20px 0 6px; font-size: 1.05rem; }
+.admin-table .number { text-align: right; }
+.usage-bar-cell { width: 30%; min-width: 80px; }
+.usage-bar { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--paper); }
 
 /* Admin */
 .admin { max-width: 1000px; margin: 0 auto; }

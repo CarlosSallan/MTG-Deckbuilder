@@ -153,6 +153,24 @@ export interface AlertResult {
   meta: { compared_from: string | null; missing: string[] };
 }
 
+export interface UsageRow {
+  requests: number;
+  client_errors: number; // 4xx
+  server_errors: number; // 5xx
+  error_rate: number; // from 0 to 1
+  median_ms: number;
+  p95_ms: number;
+}
+
+export interface Usage {
+  data: {
+    total: UsageRow | null;
+    routes: (UsageRow & { method: string; route: string })[];
+    users: (UsageRow & { user_id: string; username: string | null })[];
+    days: (UsageRow & { date: string })[];
+  };
+}
+
 // What a correlation means, in words
 export function describeCorrelation(correlation: Correlation) {
   const { r } = correlation;

@@ -1,6 +1,7 @@
 import { Navigate } from "react-router";
 import { getRole } from "../api";
 import EtlHistory from "../components/EtlHistory";
+import UsageStats from "../components/UsageStats";
 import UserList from "../components/UserList";
 import { t } from "../settings";
 
@@ -15,6 +16,7 @@ export default function Admin() {
       <EtlHistory source="scryfall" title="Scryfall" help={t("scryfallHelp")} canRun />
       <EtlHistory source="edhrec" title="EDHREC" help={t("edhrecHelp")} canRun />
       <EtlHistory source="edhrec_on_demand" title={t("onDemand")} help={t("onDemandHelp")} />
+      <UsageStats />
       <UserList />
     </div>
   );
