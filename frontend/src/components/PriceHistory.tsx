@@ -3,91 +3,18 @@ import { api } from "../api";
 import type { Deck, DeckPrice, PriceDay } from "../data";
 import { getErrorText } from "../errors";
 import { formatDay, formatMoney, formatPercent, getCurrency, t } from "../settings";
+import LineChart from "./LineChart";
 import Notice from "./Notice";
 
-const ONE_DAY = 24 * 3600 * 1000;
-const MAX_POINTS = 15; // with more days the points are too close, they only show on hover
-
-function getDayNumber(date: string) {
-  return new Date(date).getTime() / ONE_DAY;
-}
-
-// The limits are whole numbers, and wide enough so a change of cents looks small
-function getLimits(history: PriceDay[]) {
-  const prices = history.map((day) => day.price);
-  const lowest = Math.min(...prices);
-  const highest = Math.max(...prices);
-  const space = Math.max(highest * 0.05, (highest - lowest) * 0.1);
-  return { bottom: Math.max(0, Math.floor(lowest - space)), top: Math.ceil(highest + space) };
-}
-
-// Where each day goes, in % of the chart. The days without data leave a gap
-function getPoints(history: PriceDay[]) {
-  const { bottom, top } = getLimits(history);
-  const firstDay = getDayNumber(history[0].date);
-  const totalDays = getDayNumber(history[history.length - 1].date) - firstDay + 1;
-  const width = 100 / totalDays;
-  const points = history.map((day) => {
-    const x = (getDayNumber(day.date) - firstDay + 0.5) * width;
-    let height = 0;
-    if (top > bottom) {
-      height = ((day.price - bottom) / (top - bottom)) * 100;
+// The estimated days say how many cards used the price of an older day
+function toPoints(history: PriceDay[]) {
+  return history.map((day) => {
+    let note = "";
+    if (day.estimated > 0) {
+      note = t("estimatedPrices", { count: day.estimated });
     }
-    // Near the sides the tooltip would go out of the screen
-    let side = "";
-    if (x < 35) {
-      side = "from-left";
-    }
-    if (x > 65) {
-      side = "from-right";
-    }
-    return { ...day, x, height, side };
+    return { date: day.date, value: day.price, note };
   });
-  return { points, width, totalDays, labels: [top, (top + bottom) / 2, bottom] };
-}
-
-function PriceChart({ history }: { history: PriceDay[] }) {
-  const { points, width, totalDays, labels } = getPoints(history);
-  let daysClass = "price-days";
-  if (totalDays <= MAX_POINTS) {
-    daysClass = "price-days with-points";
-  }
-
-  return (
-    <div className="price-chart">
-      <div className="price-labels" aria-hidden="true">
-        {labels.map((value) => (
-          <span key={value}>{formatMoney(value)}</span>
-        ))}
-      </div>
-      <div className="price-plot">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points={points.map((point) => `${point.x},${100 - point.height}`).join(" ")} />
-        </svg>
-        <ol className={daysClass}>
-          {points.map((point) => (
-            <li
-              key={point.date}
-              tabIndex={0}
-              aria-label={`${formatDay(point.date)}: ${formatMoney(point.price)}`}
-              style={{ left: `${point.x - width / 2}%`, width: `${width}%` }}
-            >
-              <span className="price-point" style={{ bottom: `${point.height}%` }} />
-              <span className={`tooltip ${point.side}`}>
-                <strong>{formatMoney(point.price)}</strong> {formatDay(point.date)}
-                {point.estimated > 0 && <br />}
-                {point.estimated > 0 && t("estimatedPrices", { count: point.estimated })}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="price-dates" aria-hidden="true">
-        <span>{formatDay(points[0].date)}</span>
-        {points.length > 1 && <span>{formatDay(points[points.length - 1].date)}</span>}
-      </div>
-    </div>
-  );
 }
 
 // What the cards of the deck cost each day, from the prices the API saves daily
@@ -156,7 +83,7 @@ export default function PriceHistory({ deck }: { deck: Deck }) {
           )}
         </p>
       )}
-      {history.length > 0 && <PriceChart history={history} />}
+      {history.length > 0 && <LineChart points={toPoints(history)} format={(value) => formatMoney(value)} />}
       {history.length > 0 && missing_days.length > 0 && (
         <p className="muted">
           {t("missingDays", { days: missing_days.slice(0, 5).map(formatDay).join(", ") })}

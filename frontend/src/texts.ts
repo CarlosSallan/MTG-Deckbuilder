@@ -219,6 +219,9 @@ export const en = {
   priceChange: "Change",
   withoutPrice: "They don't count because they have no price: {names}",
 
+  // Trends and alerts
+  noChartData: "There is no data for these days.",
+
   // Admin
   admin: "Admin",
   scryfallHelp: "Every card, with its prices of today. It takes a few minutes.",
@@ -470,6 +473,9 @@ export const es: Record<TextKey, string> = {
   mostExpensive: "Las más caras",
   priceChange: "Cambio",
   withoutPrice: "No cuentan porque no tienen precio: {names}",
+
+  // Trends and alerts
+  noChartData: "No hay datos de estos días.",
 
   // Admin
   admin: "Admin",
