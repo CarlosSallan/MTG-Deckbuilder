@@ -10,10 +10,11 @@ def day(days_ago):
     return TODAY - timedelta(days=days_ago)
 
 
-def save_card(db, card_id, colors=None):
+def save_card(db, card_id, colors=None, legality="legal"):
     if colors is None:
         colors = ["G"]
     card = {"_id": card_id, "name": card_id, "image_small": "s.jpg", "color_identity": colors}
+    card["commander_legality"] = legality
     db.cards.insert_one(card)
 
 
@@ -87,3 +88,32 @@ def test_card_trend(api, db):
     assert result["data"]["price_change_percent"] == 200.0
     assert api.get("/analytics/cards/nada/trend", headers=headers(api, "ana")).status_code == 404
 
+
+def test_alerts(api, db):
+    register(api, "ana")
+    register(api, "luis")
+    ana = db.users.find_one({"username": "ana"})
+    luis = db.users.find_one({"username": "luis"})
+    for card_id in ["comandante", "sube", "centimos", "poco", "de-luis"]:
+        save_card(db, card_id)
+    save_card(db, "prohibida", legality="banned")
+    cards = []
+    for card_id in ["sube", "centimos", "poco", "prohibida"]:
+        cards.append({"card_id": card_id, "qty": 1})
+    db.decks.insert_one({"owner_id": ana["_id"], "name": "mazo", "commander_id": "comandante", "cards": cards})
+    db.decks.insert_one({"owner_id": luis["_id"], "name": "otro", "commander_id": "de-luis", "cards": []})
+    for card_id, old, new in [("sube", 10, 15), ("centimos", 0.1, 0.5), ("poco", 10, 11), ("de-luis", 5, 10)]:
+        save_price(db, card_id, 7, old)
+        save_price(db, card_id, 0, new)
+
+    result = api.get("/analytics/alerts", headers=headers(api, "ana")).json()
+    alerts = []
+    for alert in result["data"]:
+        alerts.append((alert["type"], alert["card"]["id"], alert.get("change_percent")))
+    assert alerts == [("banned", "prohibida", None), ("price_up", "sube", 50.0)]
+    assert result["data"][0]["decks"][0]["name"] == "mazo"
+
+    # con un umbral mas bajo sale tambien la que sube un 10%
+    result = api.get("/analytics/alerts?threshold=5", headers=headers(api, "ana")).json()
+    assert len(result["data"]) == 3
+    assert api.get("/analytics/alerts?days=0", headers=headers(api, "ana")).status_code == 400
