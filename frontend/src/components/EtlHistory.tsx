@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { api, wait } from "../api";
+import { api } from "../api";
 import { getErrorText } from "../errors";
 import { formatDateTime, formatNumber, t } from "../settings";
 import type { TextKey } from "../texts";
 import Notice from "./Notice";
+import RunProgress, { formatSeconds } from "./RunProgress";
 
 const PAGE_SIZE = 5;
 
@@ -33,10 +34,7 @@ function getDuration(run: Run) {
     return "—";
   }
   const seconds = Math.round((Date.parse(run.finished_at) - Date.parse(run.started_at)) / 1000);
-  if (seconds < 60) {
-    return `${seconds} s`;
-  }
-  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  return formatSeconds(seconds);
 }
 
 interface Props {
@@ -54,33 +52,23 @@ export default function EtlHistory({ source, title, help, canRun }: Props) {
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState("");
 
-  const isRunning = history?.runs.some((run) => run.status === "running");
+  const running = history?.runs.find((run) => run.status === "running");
+  const isRunning = running !== undefined;
 
+  // While one is running, RunProgress follows it and loads this again when it ends
   useEffect(() => {
     let ignore = false;
-
-    // While it is running we come back to see when it ends
-    async function load() {
-      try {
-        while (!ignore) {
-          const data = await api<History>("GET", `/etl/${source}/history?page=${page}&limit=${PAGE_SIZE}`);
-          if (ignore) {
-            return;
-          }
+    api<History>("GET", `/etl/${source}/history?page=${page}&limit=${PAGE_SIZE}`)
+      .then((data) => {
+        if (!ignore) {
           setHistory(data);
-          if (!data.runs.some((run) => run.status === "running")) {
-            return;
-          }
-          await wait(3000);
         }
-      } catch (e) {
+      })
+      .catch((e) => {
         if (!ignore) {
           setError(getErrorText(e));
         }
-      }
-    }
-
-    load();
+      });
     return () => {
       ignore = true;
     };
@@ -116,6 +104,7 @@ export default function EtlHistory({ source, title, help, canRun }: Props) {
         )}
       </div>
       <p className="muted">{help}</p>
+      {running && <RunProgress runId={running.id} startedAt={running.started_at} onEnd={() => setAttempt((n) => n + 1)} />}
       {error && (
         <Notice isError onRetry={reload}>
           {error}
