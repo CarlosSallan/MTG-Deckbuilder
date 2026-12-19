@@ -1,6 +1,7 @@
 import { Navigate } from "react-router";
 import { getRole } from "../api";
 import EtlHistory from "../components/EtlHistory";
+import SourceStatus from "../components/SourceStatus";
 import UsageStats from "../components/UsageStats";
 import UserList from "../components/UserList";
 import { t } from "../settings";
@@ -13,6 +14,7 @@ export default function Admin() {
   return (
     <div className="admin">
       <h1>{t("admin")}</h1>
+      <SourceStatus />
       <EtlHistory source="scryfall" title="Scryfall" help={t("scryfallHelp")} canRun />
       <EtlHistory source="edhrec" title="EDHREC" help={t("edhrecHelp")} canRun />
       <EtlHistory source="edhrec_on_demand" title={t("onDemand")} help={t("onDemandHelp")} />

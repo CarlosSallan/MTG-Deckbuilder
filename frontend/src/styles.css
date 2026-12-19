@@ -281,11 +281,16 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .run-status[data-status="ok"]::before { background: var(--green); }
 .run-status[data-status="failed"]::before { background: var(--red); }
 .run-status[data-status="partial"]::before, .run-status[data-status="running"]::before { background: var(--paper); }
+.run-status[data-status="down"]::before { background: var(--red); }
 .run-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; max-width: 640px; margin: 4px 0 14px; padding: 14px 16px; border-radius: 8px; background: var(--raised); }
 .run-progress p, .run-progress .notice { grid-column: 1 / -1; margin: 0; }
 .run-progress progress { width: 100%; height: 10px; accent-color: var(--paper); }
 .run-progress progress:not([value]) { grid-column: 1 / -1; }
 .run-progress .run-errors { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.status-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin: 8px 0 0; }
+.status-list dt { font-size: 0.85rem; color: var(--muted); }
+.status-list dd { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 0; }
+.status-list .run-errors { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 
 /* Dialogs */
 dialog { max-width: min(760px, calc(100vw - 32px)); padding: 0; border: none; border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 24px 80px rgb(0 0 0 / 0.6); }

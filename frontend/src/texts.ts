@@ -309,6 +309,13 @@ export const en = {
   deleteUserWarning: "They won't be able to log in again. Their decks stay in the database.",
 
   // Status, live progress and stored data
+  platformStatus: "Status of the platform",
+  database: "Database",
+  ingestionService: "Ingestion service (gRPC)",
+  lastLoad: "Last load of {source}",
+  lastSuccess: "last good one: {date}",
+  statusDown: "Down",
+  statusNotConfigured: "Not configured",
   runningFor: "for {time}",
   progress: "Progress",
   progressOf: "{done} of {total}",
@@ -629,6 +636,13 @@ export const es: Record<TextKey, string> = {
   deleteUserWarning: "No podrá volver a entrar. Sus mazos se quedan en la base de datos.",
 
   // Status, live progress and stored data
+  platformStatus: "Estado de la plataforma",
+  database: "Base de datos",
+  ingestionService: "Servicio de ingesta (gRPC)",
+  lastLoad: "Última carga de {source}",
+  lastSuccess: "la última buena: {date}",
+  statusDown: "Caído",
+  statusNotConfigured: "Sin configurar",
   runningFor: "desde hace {time}",
   progress: "Progreso",
   progressOf: "{done} de {total}",
