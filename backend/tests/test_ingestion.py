@@ -12,6 +12,7 @@ from app.etl import on_demand, runs
 from app.ingestion import client
 from app.ingestion import ingestion_pb2 as pb
 from app.ingestion import ingestion_pb2_grpc as pb_grpc
+from app.ingestion import server
 from app.ingestion.server import Ingestion
 from test_auth import api, db, headers, register
 
@@ -132,6 +133,46 @@ def test_ask_edhrec():
     run_with_service(test)
 
 
+def test_watch_run(monkeypatch):
+    async def step_by_step(db, result):
+        result["total"] = 3
+        for _ in range(3):
+            await asyncio.sleep(0.2)
+            result["fetched"] += 1
+            result["stored"] += 1
+
+    monkeypatch.setattr(runs, "ETLS", {"edhrec": step_by_step})
+    monkeypatch.setattr(server, "WATCH_EVERY", 0.05)
+
+    async def test(db):
+        run = await client.start_run("edhrec")
+        stream = client.watch_run(run.run_id)
+        events = []
+        event = await client.next_event(stream)
+        while event is not None:
+            events.append(event)
+            event = await client.next_event(stream)
+
+        # va contando mientras corre y el ultimo dice como acabo
+        stored = []
+        for event in events:
+            stored.append(event["stored"])
+        assert stored[0] == 0
+        assert 1 in stored
+        assert 2 in stored
+        assert stored == sorted(stored)
+        assert events[-1]["finished"]
+        assert events[-1]["status"] == "ok"
+        assert events[-1]["stored"] == 3
+        assert events[-1]["total"] == 3
+
+        with pytest.raises(HTTPException) as error:
+            await client.next_event(client.watch_run("no-existe"))
+        assert error.value.status_code == 404
+
+    run_with_service(test)
+
+
 def test_service_down():
     async def test():
         # un puerto donde no hay nadie
@@ -159,4 +200,5 @@ def test_api_without_the_service(api, db):
     db.users.update_one({"username": "jefe"}, {"$set": {"role": "admin"}})
     response = api.post("/etl/scryfall/run", headers=headers(api, "jefe"))
     assert response.status_code == 503
+    assert api.get("/etl/runs/abc/watch", headers=headers(api, "jefe")).status_code == 503
     assert api.get("/health").json()["ingestion"] == "not configured"

@@ -16,6 +16,8 @@ logger = logging.getLogger("deckforge")
 DEADLINE = 5
 ASK_DEADLINE = 1
 WAIT_AFTER_FAIL = 30
+# una etl tarda unos minutos, si pasa de aqui la web vuelve a preguntar
+WATCH_DEADLINE = 600
 HTTP_CODES = {
     grpc.StatusCode.INVALID_ARGUMENT: 400,
     grpc.StatusCode.NOT_FOUND: 404,
@@ -96,6 +98,33 @@ async def start_run(source):
 
 async def get_run(run_id):
     return await call("GetRun", pb.GetRunRequest(run_id=run_id))
+
+
+def watch_run(run_id):
+    # devuelve el stream, los eventos se leen con next_event
+    if stub is None:
+        raise HTTPException(503, "servicio de ingesta no configurado")
+    request = pb.GetRunRequest(run_id=run_id)
+    return stub.WatchRun(request, timeout=WATCH_DEADLINE, metadata=get_metadata())
+
+
+async def next_event(stream):
+    # None cuando ya no hay mas
+    try:
+        event = await stream.read()
+    except grpc.aio.AioRpcError as e:
+        raise to_http_error(e)
+    if event == grpc.aio.EOF:
+        return None
+    return {
+        "id": event.run_id,
+        "status": event.status,
+        "fetched": event.fetched,
+        "stored": event.stored,
+        "total": event.total,
+        "errors": list(event.errors),
+        "finished": event.finished,
+    }
 
 
 async def ask_edhrec(kind, card_ids, first):

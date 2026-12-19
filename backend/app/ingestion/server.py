@@ -18,6 +18,8 @@ logger = logging.getLogger("deckforge")
 PORT = 50051
 SOURCES = ["scryfall", "edhrec", "edhrec_on_demand"]
 KINDS = ["commanders", "cards"]
+# cada cuantos segundos miramos como va en WatchRun
+WATCH_EVERY = 1
 
 
 def to_message(run, pending=0):
@@ -34,6 +36,21 @@ def to_message(run, pending=0):
     if run["finished_at"] is not None:
         message.finished_at.FromDatetime(run["finished_at"])
     return message
+
+
+def to_event(run_id, status, result):
+    finished = True
+    if status == "running":
+        finished = False
+    return pb.RunEvent(
+        run_id=run_id,
+        status=status,
+        fetched=result["fetched"],
+        stored=result["stored"],
+        errors=result["errors"],
+        finished=finished,
+        total=result.get("total", 0),
+    )
 
 
 class Ingestion(pb_grpc.IngestionServicer):
@@ -90,6 +107,28 @@ class Ingestion(pb_grpc.IngestionServicer):
         if run["source"] == "edhrec_on_demand":
             pending = len(on_demand.pending)
         return to_message(run, pending)
+
+    async def WatchRun(self, request, context):
+        await self.check(context)
+        last = None
+        while True:
+            # mientras va, lo que lleva esta en memoria. al acabar ya esta en la base de datos
+            result = runs.progress.get(request.run_id)
+            if result is not None:
+                event = to_event(request.run_id, "running", result)
+            else:
+                run = await self.db.etl_runs.find_one({"_id": request.run_id})
+                if run is None:
+                    await context.abort(grpc.StatusCode.NOT_FOUND, "esa ejecucion no existe")
+                event = to_event(request.run_id, run["status"], run)
+
+            # solo mandamos algo cuando cambia
+            if event != last:
+                yield event
+                last = event
+            if event.finished:
+                return
+            await asyncio.sleep(WATCH_EVERY)
 
 
 async def main():

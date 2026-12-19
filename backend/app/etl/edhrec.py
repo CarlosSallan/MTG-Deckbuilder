@@ -180,6 +180,7 @@ async def run(db, result):
     views = page["container"]["json_dict"]["cardlists"][0]["cardviews"]
     commanders = await save_ranking(db, views, names)
     await add_deck_commanders(db, commanders)
+    result["total"] = len(commanders)
 
     # fetched y stored cuentan comandantes
     fails = 0

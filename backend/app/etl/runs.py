@@ -14,6 +14,8 @@ ETLS = {"scryfall": scryfall.run, "edhrec": edhrec.run, "edhrec_on_demand": on_d
 
 # las que estan en marcha ahora
 running = {}
+# lo que lleva cada una que esta en marcha, para WatchRun
+progress = {}
 
 
 async def start_run(db, source, request_key=""):
@@ -47,6 +49,7 @@ async def start_run(db, source, request_key=""):
 
 async def execute(db, run_id, source):
     result = {"fetched": 0, "stored": 0, "errors": []}
+    progress[run_id] = result
     try:
         await ETLS[source](db, result)
         if result["errors"]:
@@ -68,6 +71,8 @@ async def execute(db, run_id, source):
         await db.etl_runs.update_one({"_id": run_id}, {"$set": result})
     except PyMongoError as e:
         logger.error("error en ejecucion %s: %s", run_id, type(e).__name__)
+    # despues de guardarla, asi WatchRun la encuentra en la base de datos
+    del progress[run_id]
     del running[source]
 
     data = {"run_id": run_id, "source": source, "status": status, "stored": result["stored"]}

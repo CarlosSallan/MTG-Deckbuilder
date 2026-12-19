@@ -1,6 +1,8 @@
+import json
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi.responses import StreamingResponse
 
 from app.auth import database, only_admin
 from app.ingestion import client as ingestion
@@ -19,6 +21,28 @@ def to_json(run):
 @router.get("/runs/{run_id}")
 async def get_run(run_id: str = Path(max_length=64)):
     return ingestion.to_json(await ingestion.get_run(run_id))
+
+
+async def send_events(stream, event):
+    # server-sent events: cada evento es "data: ..." y una linea en blanco
+    try:
+        while event is not None:
+            yield f"data: {json.dumps(event)}\n\n"
+            event = await ingestion.next_event(stream)
+    except HTTPException as e:
+        yield f"event: error\ndata: {json.dumps({'message': e.detail})}\n\n"
+    finally:
+        # si la web se va dejamos de escuchar al servicio
+        stream.cancel()
+
+
+@router.get("/runs/{run_id}/watch")
+async def watch_run(run_id: str = Path(max_length=64)):
+    stream = ingestion.watch_run(run_id)
+    # el primero lo esperamos aqui, asi un 404 o un 503 sale como siempre
+    first = await ingestion.next_event(stream)
+    headers = {"Cache-Control": "no-cache"}
+    return StreamingResponse(send_events(stream, first), media_type="text/event-stream", headers=headers)
 
 
 @router.post("/{source}/run", status_code=202)

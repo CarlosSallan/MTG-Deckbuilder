@@ -46,4 +46,6 @@ message RunEvent {
   int32 stored = 4;
   repeated string errors = 5;
   bool finished = 6;
+  // cuantas hay que cargar, 0 si no se sabe
+  int32 total = 7;
 }
