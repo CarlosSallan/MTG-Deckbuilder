@@ -291,6 +291,9 @@ figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
 .status-list dt { font-size: 0.85rem; color: var(--muted); }
 .status-list dd { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 0; }
 .status-list .run-errors { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.storage-bar { max-width: 640px; height: 12px; margin: -4px 0 8px; border-radius: 6px; background: var(--raised); overflow: hidden; }
+.storage-bar span { display: block; height: 100%; border-radius: 6px; background: var(--paper); }
+.cleanup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 
 /* Dialogs */
 dialog { max-width: min(760px, calc(100vw - 32px)); padding: 0; border: none; border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 24px 80px rgb(0 0 0 / 0.6); }
