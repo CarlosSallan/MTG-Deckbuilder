@@ -90,6 +90,10 @@ figcaption { display: flex; align-items: center; justify-content: space-between;
 .in-deck { color: var(--paper); font-weight: 500; }
 .add-many { display: inline-flex; align-items: center; gap: 6px; }
 figcaption button:not(.card-button, .remove) { padding: 3px 12px; }
+.commander-caption { flex-wrap: wrap; }
+.commander-caption > span { white-space: nowrap; }
+.build-deck { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.commander-caption .build-deck { flex: 1; padding: 4px 12px; }
 
 /* Log in */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }

@@ -191,11 +191,13 @@ export default function Explorer() {
             <button type="button" className="card-button" aria-label={t("seeCard", { name: c.name })} onClick={() => setOpenCard(c)}>
               <img className="card" src={c.image_normal} alt={c.name} loading="lazy" />
             </button>
-            <figcaption>
+            <figcaption className="commander-caption">
               <span>
                 <strong>{c.rank}</strong> · {t("deckCount", { count: formatNumber(c.num_decks) })}
               </span>
-              <Link to={`/decks?commander=${c.id}`}>{t("buildDeck")}</Link>
+              <Link className="button build-deck" to={`/decks?commander=${c.id}`}>
+                <span aria-hidden="true">+</span> {t("buildDeck")}
+              </Link>
             </figcaption>
             <TrendLine trend={byId.get(c.id)} />
           </figure>
@@ -203,7 +205,9 @@ export default function Explorer() {
       </div>
       {openCard && (
         <CardDialog card={openCard} onClose={() => setOpenCard(null)} trend={<CommanderTrend trend={byId.get(openCard.id)} />}>
-          <Link className="button" to={`/decks?commander=${openCard.id}`}>{t("buildDeck")}</Link>
+          <Link className="button build-deck" to={`/decks?commander=${openCard.id}`}>
+            <span aria-hidden="true">+</span> {t("buildDeck")}
+          </Link>
         </CardDialog>
       )}
     </>
