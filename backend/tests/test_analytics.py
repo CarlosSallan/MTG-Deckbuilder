@@ -61,10 +61,10 @@ def test_deck_recommendations(api, db):
     assert response["meta"]["missing"] == []
     elfo = response["data"][0]
     assert elfo["matches"] == 1
-    # 50 % comandante (60 % inclusion + 40 % sinergia) y 50 % encaje con el mazo
-    assert elfo["score"] == round(0.5 * (0.6 * 0.5 + 0.4 * 0.2) + 0.5 * 1, 4)
+    # 25 % comandante (60 % inclusion + 40 % sinergia) y 75 % encaje con el mazo
+    assert elfo["score"] == round(0.25 * (0.6 * 0.5 + 0.4 * 0.2) + 0.75 * 1, 4)
     # la sinergia negativa no resta
-    assert response["data"][1]["score"] == round(0.5 * 0.6 * 0.9, 4)
+    assert response["data"][1]["score"] == round(0.25 * 0.6 * 0.9, 4)
 
     response = api.get(f"/decks/{deck_id}/recommendations?category=sorceries", headers=mine).json()
     assert len(response["data"]) == 1

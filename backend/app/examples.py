@@ -83,7 +83,7 @@ RECOMMENDATIONS = {
             "synergy": 0.3813,
             "num_decks": 31502,
             "matches": 9,
-            "score": 0.7251,
+            "score": 0.8626,
         },
     ],
     "meta": {"page": 1, "limit": 20, "total": 288, "sources": SOURCES, "missing": [], "pending": 0},

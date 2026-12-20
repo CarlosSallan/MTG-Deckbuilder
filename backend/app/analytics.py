@@ -39,7 +39,7 @@ def get_score(inclusion, synergy, fit):
     if synergy < 0:
         synergy = 0
     commander_score = 0.6 * inclusion + 0.4 * synergy
-    return round(0.5 * commander_score + 0.5 * fit, 4)
+    return round(0.25 * commander_score + 0.75 * fit, 4)
 
 
 def is_old(date, max_age):

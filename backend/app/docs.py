@@ -33,7 +33,7 @@ ROUTES = {
     "GET /decks/{deck_id}/recommendations": (
         "Cards to add to the deck. `inclusion` is the share of decks of the commander that play the card, `synergy` "
         "how much more it is played with this commander, `matches` with how many cards of your deck it goes well and "
-        "`score` (0 to 1) is 50 % the commander and 50 % your deck."
+        "`score` (0 to 1) is 25 % the commander and 75 % your deck."
     ),
     "GET /decks/{deck_id}/analysis": (
         "Compares your deck with the average deck of the commander: types, mana curve and average cmc. `difference` "
