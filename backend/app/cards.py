@@ -1,3 +1,4 @@
+import asyncio
 import re
 from typing import Literal
 
@@ -24,6 +25,21 @@ def to_json(card):
     # son muchas y solo sirven para buscar
     card.pop("art_tags", None)
     return card
+
+
+async def get_page(filters, sort, page, limit, db):
+    cursor = await db.cards.aggregate([
+        {"$match": filters},
+        {"$addFields": {"no_rank": {"$eq": ["$edhrec_rank", None]}}},
+        {"$sort": SORTS[sort]},
+        {"$skip": (page - 1) * limit},
+        {"$limit": limit},
+        {"$unset": "no_rank"},
+    ])
+    cards = []
+    async for card in cursor:
+        cards.append(to_json(card))
+    return cards
 
 
 @router.get("/search")
@@ -54,18 +70,10 @@ async def search(
             return {"page": page, "limit": limit, "total": 0, "ignored": ignored, "cards": []}
         filters = {"$and": [filters, condition]}
 
-    total = await db.cards.count_documents(filters)
-    cards = []
-    cursor = await db.cards.aggregate([
-        {"$match": filters},
-        {"$addFields": {"no_rank": {"$eq": ["$edhrec_rank", None]}}},
-        {"$sort": SORTS[sort]},
-        {"$skip": (page - 1) * limit},
-        {"$limit": limit},
-        {"$unset": "no_rank"},
-    ])
-    async for card in cursor:
-        cards.append(to_json(card))
+    total, cards = await asyncio.gather(
+        db.cards.count_documents(filters),
+        get_page(filters, sort, page, limit, db),
+    )
     return {"page": page, "limit": limit, "total": total, "ignored": ignored, "cards": cards}
 
 
