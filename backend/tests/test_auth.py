@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 
+from app import cache
 from app.main import app
 
 PASSWORD = "secreta-123"
@@ -26,6 +27,8 @@ def db():
 
 @pytest.fixture
 def api(db):
+    # cada test empieza sin nada guardado en memoria
+    cache.clear()
     with TestClient(app) as client:
         yield client
 

@@ -1,8 +1,10 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
 
+from app import cache
 from app.auth import current_user, database
 from app.cards import to_json
 from app.decks import find_card, find_deck
@@ -52,9 +54,14 @@ def to_source(name, date):
 
 
 async def get_prices_date(db):
+    # lo revisamos 1 ve< al dia
+    date = cache.get("prices_date")
+    if date is not None:
+        return date
     last = await db.price_snapshots.find_one({}, {"date": 1}, sort=[("date", -1)])
     if last is None:
         return None
+    cache.put("prices_date", last["date"])
     return last["date"]
 
 
@@ -68,23 +75,68 @@ async def ask_edhrec(db, kind, cards, first=False):
     return await ingestion.ask_edhrec(kind, ids, first)
 
 
+async def get_commander(commander_id, db):
+    # el comandante, lo que dice edhrec de el y las cartas que se le pueden recomendar
+    # solo cambia con la carga diaria, asi que lo guardamos un rato
+    key = "commander:" + commander_id
+    data = cache.get(key)
+    if data is not None:
+        return data
+
+    commander = await find_card(commander_id, db)
+    saved = await db.commander_recs.find_one({"commander_id": commander_id}, sort=[("date", -1)])
+    data = {"commander": commander, "saved": saved, "cards": []}
+    if saved is None:
+        # sin datos de edhrec no lo guardamos, asi se ven en cuanto lleguen
+        return data
+
+    ids = []
+    for item in saved["cards"]:
+        ids.append(item["card_id"])
+    # las tierras basicas no las recomendamos
+    filters = {"_id": {"$in": ids}, "commander_legality": "legal", "type_line": {"$not": {"$regex": "^Basic"}}}
+    filters.update(only_colors("color_identity", commander["color_identity"]))
+    async for card in db.cards.find(filters, {"art_tags": 0}):
+        data["cards"].append(card)
+    cache.put(key, data)
+    return data
+
+
+def is_wanted(card, category, max_price, currency):
+    # los filtros de la peticion, sobre las cartas guardadas
+    if category:
+        # en las de dos caras solo miramos la de delante
+        front = card["type_line"].split("/")[0]
+        if CATEGORIES[category] not in front:
+            return False
+    if max_price is not None:
+        price = card.get(f"price_{currency}")
+        if price is None or price > max_price:
+            return False
+    return True
+
+
 async def get_matches(deck, db):
     # con cuantas cartas del mazo va cada una
     ids = []
     for item in deck["cards"]:
         ids.append(item["card_id"])
+    filters = {"_id": {"$in": ids}, "type_line": {"$not": {"$regex": "^[^/]*Land"}}}
+    rows, cards = await asyncio.gather(
+        db.card_recs.find({"_id": {"$in": ids}}).to_list(),
+        db.cards.find(filters, {"name": 1}).to_list(),
+    )
+
     dates = {}
     matches = {}
-    async for row in db.card_recs.find({"_id": {"$in": ids}}):
+    for row in rows:
         dates[row["_id"]] = row["date"]
         for item in row["cards"]:
             if item["lift"] >= MIN_LIFT:
                 matches[item["card_id"]] = matches.get(item["card_id"], 0) + 1
 
-    # las tierras no las pedimos
     old = []
-    filters = {"_id": {"$in": ids}, "type_line": {"$not": {"$regex": "^[^/]*Land"}}}
-    async for card in db.cards.find(filters, {"name": 1}):
+    for card in cards:
         if is_old(dates.get(card["_id"]), MAX_CARD_AGE):
             old.append(card)
     waiting = await ask_edhrec(db, "cards", old)
@@ -103,8 +155,9 @@ async def get_deck_recommendations(
     db=Depends(database),
 ):
     deck = await find_deck(deck_id, user, db)
-    commander = await find_card(deck["commander_id"], db)
-    saved = await db.commander_recs.find_one({"commander_id": commander["_id"]}, sort=[("date", -1)])
+    data = await get_commander(deck["commander_id"], db)
+    commander = data["commander"]
+    saved = data["saved"]
 
     missing = []
     stats = {}
@@ -126,24 +179,18 @@ async def get_deck_recommendations(
     for item in deck["cards"]:
         stats.pop(item["card_id"], None)
 
-    # las tierras basicas no las recomendamos
-    types = {"$not": {"$regex": "^Basic"}}
-    if category:
-        # en las de dos caras solo miramos la de delante
-        types["$regex"] = "^[^/]*" + CATEGORIES[category]
-    filters = {"_id": {"$in": list(stats)}, "commander_legality": "legal", "type_line": types}
-    filters.update(only_colors("color_identity", commander["color_identity"]))
-    if max_price is not None:
-        filters[f"price_{currency}"] = {"$lte": max_price}
-
     # la que va con mas cartas del mazo tiene un 1
     most_matches = 1
     for card_id in stats:
         most_matches = max(most_matches, matches.get(card_id, 0))
 
     cards = []
-    async for card in db.cards.find(filters):
-        card = to_json(card)
+    for card in data["cards"]:
+        if card["_id"] not in stats:
+            continue
+        if not is_wanted(card, category, max_price, currency):
+            continue
+        card = to_json(dict(card))
         item = stats[card["id"]]
         card["inclusion"] = item["inclusion"]
         card["synergy"] = item["synergy"]
@@ -230,8 +277,9 @@ def compare(deck, average):
 @router.get("/decks/{deck_id}/analysis")
 async def get_deck_analysis(deck_id: str, user=Depends(current_user), db=Depends(database)):
     deck = await find_deck(deck_id, user, db)
-    commander = await find_card(deck["commander_id"], db)
-    saved = await db.commander_recs.find_one({"commander_id": commander["_id"]}, sort=[("date", -1)])
+    data = await get_commander(deck["commander_id"], db)
+    commander = data["commander"]
+    saved = data["saved"]
 
     average = None
     edhrec_date = None
